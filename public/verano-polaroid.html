@@ -1,0 +1,45 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Verano · Polaroid</title>
+<link rel="stylesheet" href="base.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap');
+/* Tamaño recomendado en OBS: 560 x 335 */
+#stage { width: 560px; height: 335px; font-family: 'Caveat', 'Comic Sans MS', cursive; }
+.sun { position: absolute; right: 36px; top: 16px; width: 92px; height: 92px; border-radius: 50%; background: radial-gradient(circle, #fff6b0 0 40%, #ffd23f 42%); box-shadow: 0 0 0 8px rgba(255,210,63,.4), 0 0 0 18px rgba(255,210,63,.2); animation: sunp 3s ease-in-out infinite; }
+@keyframes sunp { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+.pol { position: absolute; left: 26px; top: 20px; width: 246px; height: 306px; background: #fdfdfb; padding: 16px 16px 0; transform: rotate(-4deg); box-shadow: 0 14px 28px rgba(0,0,0,.4), 0 2px 4px rgba(0,0,0,.2); }
+.tape { position: absolute; left: 76px; top: -14px; width: 96px; height: 30px; background: repeating-linear-gradient(45deg, rgba(255,214,102,.85) 0 8px, rgba(255,236,170,.85) 8px 16px); transform: rotate(-3deg); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.photo { width: 214px; height: 214px; object-fit: cover; background: #bfe3f2; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); filter: saturate(1.1) contrast(1.02); }
+.cap { position: absolute; left: 14px; right: 14px; top: 236px; text-align: center; }
+.title { font-size: 33px; font-weight: 700; color: #2b2b2b; line-height: 1.05; padding: 2px 4px; margin: -2px -4px; }
+.artist { font-size: 23px; font-weight: 500; color: #666; line-height: 1.1; }
+.side { position: absolute; left: 300px; right: 16px; top: 140px; }
+.now { font-size: 36px; font-weight: 700; color: #fff; text-shadow: 2px 2px 0 #0f6b6f, -1px -1px 0 #0f6b6f; transform: rotate(-3deg); transform-origin: left; line-height: 1; }
+.film { position: relative; margin-top: 16px; height: 62px; background: #1a1a1a; border-radius: 4px; padding: 16px 8px; display: flex; gap: 4px; box-shadow: 0 6px 12px rgba(0,0,0,.35); }
+.film::before, .film::after { content: ""; position: absolute; left: 6px; right: 6px; height: 7px; background: repeating-linear-gradient(90deg, #f1f1f1 0 6px, transparent 6px 12px); opacity: .85; }
+.film::before { top: 4px; } .film::after { bottom: 4px; }
+.film i { flex: 1; background: #3a3a3a; border-radius: 2px; transition: background .3s; }
+.film i.on { background: linear-gradient(180deg, #ffd23f, #ff8e53 60%, #ff6b9d); }
+.times { display: flex; justify-content: space-between; margin-top: 8px; font-size: 26px; font-weight: 700; color: #fff; text-shadow: 2px 2px 0 #0f6b6f, -1px -1px 0 #0f6b6f; }
+</style></head><body>
+<div id="stage"><div class="enter out" id="card">
+  <div class="sun"></div>
+  <div class="pol"><div class="tape"></div>
+    <img class="photo" data-f="cover" alt="">
+    <div class="cap">
+      <div class="title mqbox"><span class="mq" data-f="title"></span></div>
+      <div class="artist mqbox"><span class="mq" data-f="artist"></span></div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="now">♪ sonando ahora</div>
+    <div class="film" id="film"></div>
+    <div class="times"><span data-f="cur">0:00</span><span data-f="dur">0:00</span></div>
+  </div>
+</div></div>
+<script src="glass.js"></script>
+<script>
+const film = document.getElementById('film'), N = 8, fr = [];
+for (let i = 0; i < N; i++) { const b = document.createElement('i'); film.appendChild(b); fr.push(b); }
+let last = -1; const paint = on => { if (on === last) return; last = on; fr.forEach((b, i) => b.classList.toggle('on', i < on)); };
+Glass.run({ root: '#card', onSong() { last = -1; paint(0); }, onProgress(t, d) { paint(Math.floor(t / d * N)); } });
+</script></body></html>

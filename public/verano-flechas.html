@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Verano · Flechas</title>
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="cartoon.css">
+<style>
+/* Tamaño recomendado en OBS: 670 x 245 */
+#stage { width: 670px; height: 245px; }
+.ring { left: 8px; top: 42px; --rs: 168px; }
+.pf { background: linear-gradient(180deg, #2fc78a, #17a56f); }
+</style></head><body>
+<div id="stage"><div class="enter out" id="card">
+  <div class="ring"><img data-f="cover" alt=""></div>
+  <div class="s shp-plank c-green" style="left:190px;top:6px;width:300px;height:58px;--pad:4px 18px;font-size:23px;gap:10px"><div class="o"></div><div class="f"></div><div class="t"><b style="font-weight:400">&#9875;</b><span data-f="tag">SONANDO AHORA</span><b style="font-weight:400">&#9875;</b></div></div>
+  <div class="s shp-arrR c-pink" style="left:178px;top:68px;width:484px;height:88px;--pad:8px 72px 8px 64px;font-size:33px;animation-delay:-1.2s"><div class="o"></div><div class="f"></div><div class="t"><div class="mqbox"><span class="mq" data-f="title"></span></div></div></div>
+  <div class="s shp-arrL c-orange" style="left:200px;top:162px;width:272px;height:74px;--pad:6px 46px 6px 66px;font-size:22px;animation-delay:-2.4s"><div class="o"></div><div class="f"></div><div class="t"><div class="mqbox"><span class="mq" data-f="artist"></span></div></div></div>
+  <div class="s shp-fish c-teal" style="left:482px;top:162px;width:180px;height:74px;--pad:6px 34px 6px 46px;font-size:21px;animation-delay:-3.3s"><div class="o"></div><div class="f"><i class="pf" data-f="bar"></i></div><div class="t"><span><span data-f="cur">0:00</span> / <span data-f="dur">0:00</span></span></div></div>
+</div></div>
+<script src="glass.js"></script>
+<script>Glass.run({ root: '#card', onPause(p) { document.querySelector('[data-f="tag"]').textContent = p ? 'EN PAUSA' : 'SONANDO AHORA'; } });</script></body></html>

@@ -1,0 +1,30 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Verano · Cabaña tiki</title>
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="cartoon.css">
+<style>
+/* Tamaño recomendado en OBS: 580 x 330 */
+#stage { width: 580px; height: 330px; }
+.post { position: absolute; top: 96px; width: 28px; height: 224px; border-radius: 12px 12px 6px 6px; background: linear-gradient(90deg, #86a336, #cfdc78 45%, #7c982e); box-shadow: inset 0 0 0 2.5px #4d6b17; }
+.post::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: repeating-linear-gradient(180deg, transparent 0 52px, rgba(60,84,16,.7) 52px 56px); }
+.p1 { left: 34px; } .p2 { right: 34px; }
+.roof { left: 12px; top: 8px; width: 556px; height: 104px; --o: #7a4d10; --c1: #efc668; --c2: #cfa13f; }
+.roof .f::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(110,66,8,.3) 0 2px, transparent 2px 8px); }
+.roof .f::before { background: repeating-linear-gradient(180deg, rgba(110,66,8,.28) 0 3px, transparent 3px 14px); }
+.ring { left: 84px; top: 126px; --rs: 124px; }
+.bam { position: absolute; left: 96px; right: 96px; top: 276px; height: 20px; border-radius: 10px; background: linear-gradient(180deg, #86a336, #5f7d20); box-shadow: inset 0 0 0 2.5px #4d6b17; overflow: hidden; }
+.bam i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(180deg, #e3ee90, #b5cd45); transition: width 1s linear; }
+.bam::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 46px, rgba(60,84,16,.75) 46px 50px); }
+.times { position: absolute; left: 100px; right: 100px; top: 298px; display: flex; justify-content: space-between; font-size: 17px; color: #fff; text-shadow: 2px 2px 0 #4a2c12; }
+</style></head><body>
+<div id="stage"><div class="enter out" id="card">
+  <div class="post p1"></div><div class="post p2"></div>
+  <div class="s shp-roof roof still"><div class="o"></div><div class="f"></div></div>
+  <i class="rope" style="left:108px;top:96px;width:6px;height:34px"></i>
+  <i class="rope" style="left:272px;top:100px;width:6px;height:30px"></i><i class="rope" style="left:436px;top:100px;width:6px;height:30px"></i>
+  <div class="ring"><img data-f="cover" alt=""></div>
+  <div class="s shp-plank c-wood" style="left:216px;top:124px;width:290px;height:72px;--pad:6px 22px;font-size:30px"><div class="o"></div><div class="f"></div><div class="t"><div class="mqbox"><span class="mq" data-f="title"></span></div></div></div>
+  <i class="rope" style="left:300px;top:194px;width:5px;height:14px"></i><i class="rope" style="left:420px;top:194px;width:5px;height:14px"></i>
+  <div class="s shp-pill c-yellow" style="left:236px;top:206px;width:250px;height:52px;--pad:4px 18px;font-size:23px;animation-delay:-1.8s"><div class="o"></div><div class="f"></div><div class="t"><div class="mqbox"><span class="mq" data-f="artist"></span></div></div></div>
+  <div class="bam"><i data-f="bar"></i></div>
+  <div class="times"><span data-f="cur">0:00</span><span data-f="dur">0:00</span></div>
+</div></div>
+<script src="glass.js"></script><script>Glass.run({ root: '#card' });</script></body></html>

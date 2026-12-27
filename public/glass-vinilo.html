@@ -1,0 +1,33 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="glass.css"><title>Vinilo</title>
+<style>
+/* Tamaño recomendado en OBS: 340 x 440 */
+#stage { width: 340px; height: 440px; }
+.rec { position: absolute; left: 20px; top: 12px; width: 300px; height: 300px; }
+.rec svg { position: absolute; inset: 0; transform: rotate(-90deg); overflow: visible; }
+.rec circle { fill: none; stroke-width: 10; }
+.trk { stroke: rgba(255,255,255,.1); }
+.val { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 892; stroke-dashoffset: 892; transition: stroke-dashoffset 1s linear; filter: drop-shadow(0 0 7px var(--accent)); }
+.disc { position: absolute; left: 18px; top: 18px; width: 264px; height: 264px; border-radius: 50%;
+  background: repeating-radial-gradient(circle at center, #0d0d0d 0 3px, #191919 3px 4px); box-shadow: 0 12px 32px rgba(0,0,0,.6), inset 0 0 0 3px #262626; }
+.disc::before { content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 25deg, transparent 0 18%, rgba(255,255,255,.09) 24%, transparent 30% 68%, rgba(255,255,255,.09) 74%, transparent 80%); }
+.label { position: absolute; left: 50%; top: 50%; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; overflow: hidden; border: 3px solid #111; background: var(--tintm); }
+.label img { width: 100%; height: 100%; object-fit: cover; }
+.hole { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #0b0b0b; border: 2px solid #3a3a3a; }
+.meta { position: absolute; left: 14px; right: 14px; top: 324px; text-align: center; }
+.title { font-size: 22px; font-weight: 700; color: #fff; line-height: 1.35; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+.artist { font-size: 16px; font-weight: 500; color: var(--soft); line-height: 1.4; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+.time { margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--accent); }
+</style></head><body>
+<div id="stage"><div class="enter out" id="card">
+  <div class="rec">
+    <svg viewBox="0 0 300 300"><circle class="trk" cx="150" cy="150" r="142"/><circle class="val" data-f="ring" cx="150" cy="150" r="142"/></svg>
+    <div class="disc spin"><div class="label"><img data-f="cover" alt=""></div><i class="hole"></i></div>
+  </div>
+  <div class="meta">
+    <div class="title mqbox"><span class="mq" data-f="title"></span></div>
+    <div class="artist mqbox"><span class="mq" data-f="artist"></span></div>
+    <div class="time"><span data-f="cur">0:00</span> / <span data-f="dur">0:00</span></div>
+  </div>
+</div></div>
+<script src="glass.js"></script><script>Glass.run({ root: '#card' });</script></body></html>

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Song Request · Panel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#14121f; --card:#1e1b2e; --line:#2f2a47; --text:#f2f0ff; --muted:#a59fc4; --accent:#ff4fa3; --ok:#3ddc97; --bad:#ff5c7a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui,Arial,sans-serif; }
+  .wrap { max-width:980px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { font-size:22px; margin:0 0 4px; } h1 small { color:var(--muted); font-weight:400; font-size:14px; margin-left:8px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); gap:16px; margin-top:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
+  .card h2 { margin:0 0 12px; font-size:15px; letter-spacing:.5px; text-transform:uppercase; color:var(--muted); }
+  .row { display:flex; align-items:center; gap:10px; margin:8px 0; flex-wrap:wrap; }
+  .dot { width:11px; height:11px; border-radius:50%; background:var(--bad); flex:none; }
+  .dot.ok { background:var(--ok); } .dot.wait { background:#ffd84a; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:8px 14px; font-size:14px; cursor:pointer; font-weight:600; }
+  button.ghost { background:transparent; border:1px solid var(--line); color:var(--text); }
+  button.sm { padding:4px 10px; font-size:13px; }
+  button:disabled { opacity:.5; cursor:default; }
+  input[type=text], input[type=number] { background:#12101c; border:1px solid var(--line); color:var(--text); border-radius:8px; padding:8px 10px; font-size:14px; width:100%; }
+  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .hint { background:#12101c; border:1px dashed var(--line); border-radius:10px; padding:10px; font-size:14px; margin-top:8px; }
+  .code { font-size:24px; font-weight:700; letter-spacing:3px; color:var(--accent); }
+  .muted { color:var(--muted); font-size:13px; }
+  .q { display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-top:1px solid var(--line); font-size:14px; align-items:center; }
+  .q span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .url { display:flex; gap:8px; align-items:center; margin:8px 0; }
+  .url code { flex:1; background:#12101c; border:1px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  input[type=range] { flex:1; min-width:140px; }
+  .res { font-size:13px; padding:5px 0; border-top:1px solid var(--line); }
+  #toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#000c; padding:8px 16px; border-radius:20px; font-size:14px; display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎵 Song Request <small>YouTube Music → Twitch</small></h1>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Estado</h2>
+      <div class="row"><span class="dot" id="dotPear"></span><b>YouTube Music (Pear Desktop)</b> <span class="muted" id="pearTxt"></span></div>
+      <div class="row"><span class="dot" id="dotTw"></span><b>Twitch</b> <span class="muted" id="twTxt"></span></div>
+      <div class="row">
+        <button id="btnLogin">Conectar con Twitch</button>
+        <button id="btnLogout" class="ghost" hidden>Desconectar cuenta</button>
+      </div>
+      <div class="hint" id="loginBox" hidden></div>
+      <p class="muted">Inicia sesión con la cuenta que escribirá en el chat (la tuya o una cuenta de bot).</p>
+    </section>
+
+    <section class="card">
+      <h2>Control</h2>
+      <div id="now" class="row"><b>—</b></div>
+      <div class="row">
+        <button id="bSkip">⏭ Saltar</button>
+        <button id="bPause" class="ghost">⏯ Pausa / Play</button>
+      </div>
+      <div class="row">🔊 <input id="vol" type="range" min="0" max="100"> <span id="vv" class="muted"></span></div>
+      <div class="row" style="justify-content:space-between"><b>Cola (<span id="cnt">0</span>)</b>
+        <button class="ghost sm" id="bClear">Vaciar</button></div>
+      <div id="queue"></div>
+    </section>
+
+    <section class="card">
+      <h2>Ajustes</h2>
+      <label>Canal de Twitch donde escucha el bot</label>
+      <input type="text" id="fChannel" placeholder="tu_canal">
+      <div class="two">
+        <div><label>Prefijo del comando</label><input type="text" id="fPrefix"></div>
+        <div><label>Duración máxima (minutos)</label><input type="number" id="fDur" min="1"></div>
+        <div><label>Pedidos por persona</label><input type="number" id="fPer" min="1"></div>
+        <div><label>Tamaño máximo de la cola</label><input type="number" id="fMax" min="1"></div>
+        <div><label>Espera entre pedidos (seg)</label><input type="number" id="fCool" min="0"></div>
+        <div><label>No repetir canciones pedidas (min)</label><input type="number" id="fNoRep" min="0"></div>
+      </div>
+      <label>Canciones prohibidas (IDs de video separados por coma)</label>
+      <input type="text" id="fBlack" placeholder="dQw4w9WgXcQ, ...">
+      <div class="row"><button id="bSave">Guardar ajustes</button></div>
+    </section>
+
+    <section class="card">
+      <h2>Overlays para OBS</h2>
+      <p class="muted">En OBS: Fuentes → + → Navegador. Pega la dirección y el tamaño.</p>
+      <div class="row"><a href="/overlays.html" target="_blank"><button>🎨 Abrir la galería de overlays</button></a></div>
+      <p class="muted">Ahí ves cómo se ve cada diseño (58 en total), eliges tus favoritos con ⭐ y copias las direcciones y tamaños para OBS.</p>
+      <p class="muted">"Ver" abre una vista de prueba con datos de ejemplo. Cambia los colores agregando <code>?theme=neon</code>, <code>?theme=sunny</code> o <code>?theme=mint</code> al final de la dirección.</p>
+      <p class="muted">Para que se escuche la música en el stream, agrega en OBS una fuente <b>Captura de audio de aplicación</b> y elige Pear Desktop.</p>
+    </section>
+
+    <section class="card">
+      <h2>Probar búsqueda</h2>
+      <div class="row"><input type="text" id="sq" placeholder="nombre de canción o link"><button id="bSearch" class="sm">Buscar</button></div>
+      <div id="sres"></div>
+    </section>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let busyLogin = false, formLoaded = false;
+
+async function api(path, method = 'GET', body) {
+  const r = await fetch(path, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  return r.json();
+}
+function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; setTimeout(() => (e.style.display = 'none'), 2200); }
+const fmt = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+
+function renderStatus(s) {
+  $('dotPear').className = 'dot' + (s.pear ? ' ok' : '');
+  $('pearTxt').textContent = s.pear ? 'conectado' : 'no responde: abre la app y activa "Servidor API"';
+  const t = s.twitch;
+  const map = { connected: ['ok', 'conectado como ' + t.login + ' (canal: ' + t.channel + ')'], connecting: ['wait', 'conectando…'],
+    needs_login: ['', 'sin iniciar sesión'], disconnected: ['', t.login ? 'desconectado, reintentando…' : 'sin iniciar sesión'] };
+  const m = map[t.status] || ['', t.status];
+  $('dotTw').className = 'dot ' + m[0]; $('twTxt').textContent = m[1];
+  $('btnLogout').hidden = !t.login;
+  $('btnLogin').textContent = t.login ? 'Cambiar de cuenta' : 'Conectar con Twitch';
+
+  const box = $('loginBox');
+  if (t.pending) {
+    box.hidden = false; box.textContent = '';
+    const a = document.createElement('div'); a.textContent = 'Autoriza en la pestaña de Twitch que se abrió. Si te pide un código:';
+    const c = document.createElement('div'); c.className = 'code'; c.textContent = t.pending.userCode;
+    const l = document.createElement('a'); l.href = t.pending.uri; l.target = '_blank'; l.style.color = 'var(--accent)'; l.textContent = 'Abrir página de autorización';
+    box.append(a, c, l);
+  } else { box.hidden = true; }
+
+  const st = s.state;
+  const now = $('now'); now.textContent = '';
+  const b = document.createElement('b');
+  b.textContent = st.current ? (st.paused ? '⏸ ' : '▶ ') + st.current.title + (st.current.fromPlaylist ? '' : '  (pedida por ' + st.current.requester + ')') : 'Nada sonando';
+  now.appendChild(b);
+  if (document.activeElement !== $('vol')) { $('vol').value = st.volume; $('vv').textContent = st.volume; }
+  $('cnt').textContent = st.queue.length;
+  const q = $('queue'); q.textContent = '';
+  st.queue.forEach((song, i) => {
+    const row = document.createElement('div'); row.className = 'q';
+    const sp = document.createElement('span'); sp.textContent = (i + 1) + '. ' + song.title + ' — ' + song.requester + (song.duration ? ' (' + fmt(song.duration) + ')' : '');
+    const x = document.createElement('button'); x.className = 'ghost sm'; x.textContent = '✕';
+    x.onclick = async () => { const r = await api('/api/control', 'POST', { action: 'remove', index: i }); if (!r.ok) toast(r.error); };
+    row.append(sp, x); q.appendChild(row);
+  });
+
+  if (!formLoaded) {
+    formLoaded = true;
+    const o = s.config.options;
+    $('fChannel').value = s.config.channel; $('fPrefix').value = o.prefix; $('fDur').value = Math.round(o.maxDuration / 60);
+    $('fPer').value = o.maxPerUser; $('fMax').value = o.maxQueue; $('fCool').value = o.cooldown; $('fNoRep').value = o.noRepeatMinutes; $('fBlack').value = (o.blacklist || []).join(', ');
+  }
+  renderOverlays(s.port);
+}
+
+async function refresh() { try { renderStatus(await api('/api/status')); } catch {} }
+setInterval(refresh, 1500); refresh();
+
+$('btnLogin').onclick = async () => {
+  const r = await api('/api/twitch/login', 'POST');
+  if (r.error) return toast(r.error);
+  window.open(r.uri, '_blank'); refresh();
+};
+$('btnLogout').onclick = async () => { await api('/api/twitch/logout', 'POST'); refresh(); };
+$('bSkip').onclick = () => api('/api/control', 'POST', { action: 'skip' });
+$('bPause').onclick = () => api('/api/control', 'POST', { action: 'pause' });
+$('bClear').onclick = () => { if (confirm('¿Vaciar la cola?')) api('/api/control', 'POST', { action: 'clear' }); };
+$('vol').oninput = () => ($('vv').textContent = $('vol').value);
+$('vol').onchange = () => api('/api/control', 'POST', { action: 'volume', value: $('vol').value });
+$('bSave').onclick = async () => {
+  const r = await api('/api/config', 'POST', {
+    channel: $('fChannel').value,
+    options: {
+      prefix: $('fPrefix').value, maxDuration: (+$('fDur').value || 7) * 60, maxPerUser: $('fPer').value,
+      maxQueue: $('fMax').value, cooldown: $('fCool').value, noRepeatMinutes: $('fNoRep').value,
+      blacklist: $('fBlack').value.split(',')
+    }
+  });
+  toast(r.ok ? 'Ajustes guardados' : 'No se pudo guardar');
+};
+function renderOverlays() {}
+$('bSearch').onclick = async () => {
+  const q = $('sq').value.trim(); if (!q) return;
+  const box = $('sres'); box.textContent = 'Buscando…';
+  const r = await api('/api/search?q=' + encodeURIComponent(q));
+  box.textContent = '';
+  if (r.error) { box.textContent = 'Error: ' + r.error; return; }
+  if (!r.results.length) { box.textContent = 'Sin resultados (la respuesta de la búsqueda no se pudo leer).'; return; }
+  r.results.forEach(s => {
+    const d = document.createElement('div'); d.className = 'res';
+    d.textContent = s.title + ' — ' + (s.artist || '?') + ' · ' + (s.duration ? fmt(s.duration) : '?') + ' · ' + s.id;
+    box.appendChild(d);
+  });
+};
+$('sq').addEventListener('keydown', e => { if (e.key === 'Enter') $('bSearch').click(); });
+</script>
+</body>
+</html>

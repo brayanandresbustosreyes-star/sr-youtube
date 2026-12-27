@@ -1,0 +1,44 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Verano · Piscina</title>
+<link rel="stylesheet" href="base.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap');
+/* Tamaño recomendado en OBS: 580 x 230 */
+#stage { width: 580px; height: 230px; font-family: 'Fredoka', 'Trebuchet MS', sans-serif; }
+.pool { position: absolute; left: 16px; top: 18px; width: 548px; height: 186px; border-radius: 28px; overflow: hidden; border: 5px solid #fff; box-shadow: 0 12px 26px rgba(0,60,100,.4);
+  background: linear-gradient(180deg, #43d3ea, #1b9bd1); }
+.pool::before { content: ""; position: absolute; inset: 0; background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.14) 0 1px, transparent 1px 40px), repeating-linear-gradient(90deg, rgba(255,255,255,.14) 0 1px, transparent 1px 40px); }
+.caus { position: absolute; inset: -40px; background-image: radial-gradient(ellipse at 20% 30%, rgba(255,255,255,.45) 0 8%, transparent 18%), radial-gradient(ellipse at 70% 60%, rgba(255,255,255,.4) 0 9%, transparent 20%), radial-gradient(ellipse at 45% 85%, rgba(255,255,255,.35) 0 7%, transparent 16%);
+  background-size: 160px 110px; animation: caus 9s linear infinite; opacity: .8; }
+.caus.b { background-size: 130px 90px; animation-duration: 13s; animation-direction: reverse; opacity: .6; }
+@keyframes caus { to { background-position: 160px 110px; } }
+.float { position: absolute; left: 26px; top: 24px; width: 128px; height: 128px; border-radius: 50%; animation: bobf 3s ease-in-out infinite;
+  background: conic-gradient(#ffd23f 0 25%, #fff 25% 50%, #ffd23f 50% 75%, #fff 75%); box-shadow: 0 8px 14px rgba(0,50,90,.4), inset 0 0 0 3px rgba(0,0,0,.12); }
+@keyframes bobf { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
+.float img { position: absolute; left: 26px; top: 26px; width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 3px solid #1b9bd1; background: #0e6f9f; }
+.txt { position: absolute; left: 174px; right: 28px; top: 20px; }
+.txt .mqbox { padding: 4px 6px; margin: -4px -6px; }
+.title { font-size: 35px; font-weight: 700; color: #fff; text-shadow: 0 3px 0 rgba(0,70,120,.45); line-height: 1.2; }
+.artist { font-size: 20px; font-weight: 500; color: #fff8d6; line-height: 1.35; text-shadow: 0 2px 0 rgba(0,70,120,.4); }
+.lane { position: absolute; left: 174px; right: 30px; top: 104px; display: flex; justify-content: space-between; }
+.lane i { width: 17px; height: 17px; border-radius: 50%; opacity: .4; box-shadow: 0 2px 0 rgba(0,60,100,.35); transition: opacity .3s; }
+.lane i:nth-child(3n+1) { background: #ff5d73; } .lane i:nth-child(3n+2) { background: #fff; } .lane i:nth-child(3n) { background: #ffd23f; }
+.lane i.on { opacity: 1; }
+.times { position: absolute; left: 174px; right: 30px; top: 132px; display: flex; justify-content: space-between; font-size: 15px; font-weight: 600; color: #fff; text-shadow: 0 2px 0 rgba(0,70,120,.4); }
+</style></head><body>
+<div id="stage"><div class="enter out" id="card"><div class="pool">
+  <div class="caus"></div><div class="caus b"></div>
+  <div class="float"><img data-f="cover" alt=""></div>
+  <div class="txt">
+    <div class="title mqbox"><span class="mq" data-f="title"></span></div>
+    <div class="artist mqbox"><span class="mq" data-f="artist"></span></div>
+  </div>
+  <div class="lane" id="lane"></div>
+  <div class="times"><span data-f="cur">0:00</span><span data-f="dur">0:00</span></div>
+</div></div></div>
+<script src="glass.js"></script>
+<script>
+const lane = document.getElementById('lane'), N = 20, bs = [];
+for (let i = 0; i < N; i++) { const b = document.createElement('i'); lane.appendChild(b); bs.push(b); }
+let last = -1; const paint = on => { if (on === last) return; last = on; bs.forEach((b, i) => b.classList.toggle('on', i < on)); };
+Glass.run({ root: '#card', onSong() { last = -1; paint(0); }, onProgress(t, d) { paint(Math.round(t / d * N)); } });
+</script></body></html>

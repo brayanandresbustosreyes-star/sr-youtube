@@ -1,0 +1,40 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Verano · Velero</title>
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="cartoon.css">
+<style>
+/* Tamaño recomendado en OBS: 650 x 340 */
+#stage { width: 650px; height: 340px; }
+.sun { position: absolute; right: 18px; top: 8px; width: 132px; height: 132px; border-radius: 50%; background: conic-gradient(#ffd23f 0 6%, transparent 6% 12.5%, #ffd23f 12.5% 18.5%, transparent 18.5% 25%, #ffd23f 25% 31%, transparent 31% 37.5%, #ffd23f 37.5% 43.5%, transparent 43.5% 50%, #ffd23f 50% 56%, transparent 56% 62.5%, #ffd23f 62.5% 68.5%, transparent 68.5% 75%, #ffd23f 75% 81%, transparent 81% 87.5%, #ffd23f 87.5% 93.5%, transparent 93.5%); animation: spin 30s linear infinite; }
+.sun img { position: absolute; left: 14px; top: 14px; width: 104px; height: 104px; border-radius: 50%; object-fit: cover; border: 5px solid #ffb300; box-shadow: 0 0 0 4px #fff3b0, 0 5px 10px rgba(0,0,0,.25); background: #ffd23f; animation: spin 30s linear infinite reverse; }
+.sea { position: absolute; left: 0; right: 0; top: 236px; height: 94px; overflow: hidden; border-radius: 0 0 26px 26px; background: linear-gradient(180deg, #5bbdec, #2e8fd0); box-shadow: 0 8px 16px rgba(0,50,90,.3); }
+.wv { position: absolute; left: 0; right: 0; height: 40px; background-repeat: repeat-x; background-size: 80px 40px; }
+.wv.a { top: -10px; background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40'%3E%3Cpath d='M0 20 Q20 0 40 20 T80 20 V40 H0Z' fill='%23bfeaff' fill-opacity='.75'/%3E%3C/svg%3E"); animation: wvm 5s linear infinite; }
+.wv.b { top: 4px; background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40'%3E%3Cpath d='M0 20 Q20 0 40 20 T80 20 V40 H0Z' fill='%234aa8e0'/%3E%3C/svg%3E"); animation: wvm 7s linear infinite reverse; }
+@keyframes wvm { to { background-position: 80px 0; } }
+.boat { position: absolute; z-index: 2; top: 166px; width: 124px; height: 100px; left: 20px; transition: left 1s linear; animation: bobb 2.6s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes bobb { 0%,100% { transform: translateY(0) rotate(-2.5deg); } 50% { transform: translateY(4px) rotate(2.5deg); } }
+.mast { position: absolute; left: 56px; top: 0; width: 6px; height: 76px; background: #6b3f17; border-radius: 3px; }
+.sail { position: absolute; left: 62px; top: 6px; width: 54px; height: 62px; background: linear-gradient(180deg, #fff 0 33%, #e63946 33% 55%, #fff 55%); clip-path: polygon(0 0, 100% 100%, 0 100%); }
+.sail2 { position: absolute; left: 14px; top: 20px; width: 40px; height: 48px; background: #fff7d6; clip-path: polygon(100% 0, 0 100%, 100% 100%); }
+.flag { position: absolute; left: 62px; top: -2px; width: 18px; height: 12px; background: #ff4fa8; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.hull { position: absolute; left: 0; bottom: 18px; width: 124px; height: 28px; background: linear-gradient(180deg, #d1495b 0 34%, #8f5a28 34%); clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%); }
+.times { position: absolute; left: 18px; right: 18px; bottom: 8px; display: flex; justify-content: space-between; font-size: 18px; color: #fff; text-shadow: 2px 2px 0 #1f6fa8; z-index: 4; }
+.front { position: absolute; left: 0; right: 0; top: 246px; height: 40px; z-index: 3; background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40'%3E%3Cpath d='M0 20 Q20 0 40 20 T80 20 V40 H0Z' fill='%232e8fd0' fill-opacity='.92'/%3E%3C/svg%3E"); background-repeat: repeat-x; background-size: 80px 40px; animation: wvm 4s linear infinite; }
+</style></head><body>
+<div id="stage"><div class="enter out" id="card">
+  <div class="sun"><img data-f="cover" alt=""></div>
+  <div class="s shp-surf c-blue" style="left:12px;top:6px;width:430px;height:84px;--pad:8px 66px;font-size:33px"><div class="o"></div><div class="f"></div><div class="t"><div class="mqbox"><span class="mq" data-f="title"></span></div></div></div>
+  <div class="s shp-arrR c-pink" style="left:12px;top:92px;width:290px;height:62px;--pad:6px 52px 6px 46px;font-size:22px;animation-delay:-2s"><div class="o"></div><div class="f"></div><div class="t"><div class="mqbox"><span class="mq" data-f="artist"></span></div></div></div>
+  <div class="sea"><i class="wv a"></i><i class="wv b"></i>
+    <div class="times"><span data-f="cur">0:00</span><span data-f="dur">0:00</span></div>
+  </div>
+  <div class="boat" id="boat"><i class="mast"></i><i class="sail"></i><i class="sail2"></i><i class="flag"></i><i class="hull"></i></div>
+  <i class="front"></i>
+</div></div>
+<script src="glass.js"></script>
+<script>
+const boat = document.getElementById('boat'), stage = document.getElementById('stage');
+const place = p => { boat.style.left = (14 + p * (stage.clientWidth - 124 - 28)) + 'px'; };
+Glass.run({ root: '#card',
+  onSong() { boat.style.transition = 'none'; place(0); void boat.offsetWidth; boat.style.transition = ''; },
+  onProgress(t, d) { place(Math.min(1, t / d)); } });
+</script></body></html>

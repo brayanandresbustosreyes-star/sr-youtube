@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Galería de overlays</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#14121f; --card:#1e1b2e; --line:#2f2a47; --text:#f2f0ff; --muted:#a59fc4; --accent:#ff4fa3; --ok:#3ddc97; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui,Arial,sans-serif; }
+  .wrap { max-width:1400px; margin:0 auto; padding:18px 16px 70px; }
+  h1 { font-size:22px; margin:0; } a { color:var(--accent); text-decoration:none; }
+  .top { display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  .muted { color:var(--muted); font-size:13px; }
+  .bar { display:flex; gap:22px; flex-wrap:wrap; align-items:center; margin:14px 0 6px; padding:12px 14px; background:var(--card); border:1px solid var(--line); border-radius:12px; }
+  .grp { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .grp > b { font-size:12px; letter-spacing:.5px; text-transform:uppercase; color:var(--muted); margin-right:4px; }
+  .chip { background:transparent; color:var(--text); border:1px solid var(--line); border-radius:999px; padding:5px 12px; font-size:13px; cursor:pointer; }
+  .chip.on { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  label.sw { display:flex; gap:8px; align-items:center; font-size:14px; cursor:pointer; }
+  .picked { background:var(--card); border:1px solid var(--accent); border-radius:12px; padding:12px 14px; margin:12px 0; }
+  .picked h3 { margin:0 0 8px; font-size:14px; }
+  .prow { display:flex; gap:10px; align-items:center; padding:6px 0; border-top:1px solid var(--line); font-size:13px; flex-wrap:wrap; }
+  .prow:first-of-type { border-top:0; }
+  .prow code { flex:1; min-width:240px; background:#12101c; border:1px solid var(--line); border-radius:8px; padding:6px 10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  h2.cat { font-size:15px; letter-spacing:.5px; text-transform:uppercase; color:var(--muted); margin:26px 0 10px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(400px,1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; }
+  .card.fav { border-color:var(--accent); }
+  .head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:8px; }
+  .head b { font-size:16px; } .head .muted { display:block; margin-top:2px; }
+  .star { background:transparent; border:0; font-size:24px; cursor:pointer; color:var(--muted); line-height:1; padding:0 2px; }
+  .star.on { color:#ffd84a; }
+  .stage { display:flex; align-items:center; justify-content:center; height:250px; border-radius:10px; overflow:hidden; position:relative; }
+  .bg-dark  { background:linear-gradient(135deg,#2b2f4a,#4a3a6a); }
+  .bg-light { background:linear-gradient(135deg,#e9eefc,#fbe9f3); }
+  .bg-check { background:#fff; background-image:linear-gradient(45deg,#d8d8e0 25%,transparent 25%,transparent 75%,#d8d8e0 75%),linear-gradient(45deg,#d8d8e0 25%,transparent 25%,transparent 75%,#d8d8e0 75%); background-size:20px 20px; background-position:0 0,10px 10px; }
+  .pv { position:relative; overflow:hidden; flex:none; }
+  .pv iframe { position:absolute; left:0; top:0; border:0; background:transparent; transform-origin:0 0; pointer-events:none; }
+  .btns { display:flex; gap:8px; margin-top:10px; }
+  button.b { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:7px 14px; font-size:13px; cursor:pointer; font-weight:600; }
+  button.b.ghost { background:transparent; border:1px solid var(--line); color:var(--text); }
+  #toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#000c; padding:8px 16px; border-radius:20px; font-size:14px; display:none; z-index:9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>🎨 Galería de overlays</h1><a href="/">← Volver al panel</a></div>
+  <p class="muted">Mira cómo se ve cada diseño y elige con ⭐. Abajo del título aparecerán las direcciones de tus elegidos, listas para copiar y pegar en OBS.</p>
+
+  <div class="bar">
+    <div class="grp"><b>Colores</b><span id="themes"></span></div>
+    <div class="grp"><b>Fondo</b><span id="bgs"></span></div>
+    <div class="grp"><b>Modelo</b><span id="cats"></span></div>
+    <label class="sw"><input type="checkbox" id="live"> Usar mi música real</label>
+  </div>
+
+  <div id="picked" class="picked" hidden></div>
+  <div id="list"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+// Cada modelo es una sección propia
+const CATS = { np: 'Muse Dash (colorido)', gl: 'Cristal (moderno)', ne: 'Neón arcade', dk: 'Dark Pro', sy: 'Synthwave', rn: 'Rojo y negro', dd: 'Doodle (cuaderno)', tm: 'Terminal', cy: 'Cyberpunk', vr: 'Verano', q: 'Cola de pedidos', al: 'Avisos de pedido nuevo' };
+const CHIP = { np: 'Muse Dash', gl: 'Cristal', ne: 'Neón arcade', dk: 'Dark Pro', sy: 'Synthwave', rn: 'Rojo y negro', dd: 'Doodle', tm: 'Terminal', cy: 'Cyberpunk', vr: 'Verano', q: 'Cola', al: 'Avisos' };
+const KIND = { np: 'Sonando ahora', gl: 'Sonando ahora', ne: 'Sonando ahora', dk: 'Sonando ahora', sy: 'Sonando ahora', rn: 'Sonando ahora', dd: 'Sonando ahora', tm: 'Sonando ahora', cy: 'Sonando ahora', vr: 'Sonando ahora' };
+const NOTES = {
+  np: 'Los colores de arriba (Neón, Soleado, Menta) cambian este modelo.',
+  gl: 'Toman los colores de la portada de cada canción. Si arriba eliges Neón, Soleado o Menta, usan ese color fijo.',
+  ne: 'Este modelo tiene su propia paleta: magenta, verde y cian de neón.',
+  dk: 'Este modelo tiene su propia paleta: negro con detalles verdes y morados.',
+  sy: 'Este modelo tiene su propia paleta: magenta y cian sobre una cuadrícula retro.',
+  rn: 'Este modelo tiene su propia paleta: rojo y negro sobre papel.',
+  dd: 'Este modelo tiene su propia paleta: hojas de colores dibujadas a mano.',
+  tm: 'Este modelo tiene su propia paleta. Muestra también la siguiente canción de la cola ("NEXT").',
+  cy: '8 diseños distintos con temática cyberpunk. Cada uno trae su propia paleta (amarillo, cian, rojo, neón, verde de consola). La consola muestra también la siguiente canción de la cola.',
+  vr: '15 diseños para el verano. Los 6 de estilo "cartel de playa" (flechas, cabaña tiki, velero, carrito de helados, tablas colgantes y banderines) siguen la línea del poste de playa: dibujo animado, madera y colores vivos.'
+};
+// [categoría, nombre, archivo, ancho, alto, descripción, tamaño a mostrar (opcional)]
+const O = [
+  ['np', 'Cápsula', 'nowplaying.html', 780, 245, 'Tarjeta clásica con portada circular y barra de ritmo'],
+  ['np', 'Mini', 'nowplaying-mini.html', 620, 140, 'Píldora delgada, ocupa poco espacio'],
+  ['np', 'Disco', 'nowplaying-disc.html', 360, 480, 'Disco que gira con anillo de progreso'],
+  ['np', 'Carril de ritmo', 'nowplaying-lane.html', 780, 245, 'Notas que caen hacia la portada, con combo'],
+  ['np', 'Cinta', 'nowplaying-cinta.html', 900, 90, 'Banda con el texto corriendo, para el borde de la pantalla', 'ancho de tu escena × 90'],
+  ['np', 'Entrada', 'nowplaying-ticket.html', 680, 235, 'Ticket de concierto con código de barras de progreso'],
+  ['np', 'Ecualizador', 'nowplaying-eq.html', 640, 200, 'Barras que bailan mientras suena'],
+  ['np', 'Globo', 'nowplaying-globo.html', 660, 220, 'Globo de cómic con puntitos de progreso'],
+  ['np', 'Estrellas', 'nowplaying-estrellas.html', 340, 450, 'Portada inclinada y 5 estrellas que se llenan'],
+  ['gl', 'Cristal', 'glass-cristal.html', 660, 190, 'Tarjeta de cristal con la portada difuminada y portada redonda'],
+  ['gl', 'Cristal mini', 'glass-cristal-mini.html', 460, 120, 'La misma idea en tamaño pequeño'],
+  ['gl', 'Oscuro', 'glass-oscuro.html', 660, 190, 'Tarjeta oscura sólida con barra de color'],
+  ['gl', 'Vinilo', 'glass-vinilo.html', 340, 440, 'Disco de vinilo que gira con anillo de progreso'],
+  ['gl', 'Tarjeta', 'glass-tarjeta.html', 600, 190, 'Tarjeta horizontal con portada cuadrada y tiempos'],
+  ['gl', 'Píldora de color', 'glass-pildora.html', 460, 100, 'Píldora teñida con el color de la portada'],
+  ['gl', 'Afterglow', 'glass-afterglow.html', 520, 84, 'Barra oscura con borde de color y ecualizador'],
+  ['gl', 'Azul', 'glass-azul.html', 440, 150, 'Tarjeta compacta de cristal con progreso'],
+  ['gl', 'Cartel', 'glass-cartel.html', 310, 420, 'Cartel vertical con portada grande'],
+  ['gl', 'Píldora suave', 'glass-suave.html', 420, 84, 'Píldora de cristal mínima'],
+  ['gl', 'Banner', 'glass-banner.html', 470, 340, 'Portada arriba y datos centrados abajo'],
+  ['gl', 'Fila', 'glass-fila.html', 560, 150, 'Fila con portada pequeña y barra gruesa'],
+  ['gl', 'Barra fina', 'glass-barra-fina.html', 480, 70, 'Barra negra delgada, casi invisible'],
+  ['ne', 'Neón arcade', 'modelo-neon-arcade.html', 500, 210, 'Marco de neón magenta con letra pixelada'],
+  ['dk', 'Dark Pro', 'modelo-dark-pro.html', 500, 200, 'Tarjeta negra con etiqueta verde y brillo morado'],
+  ['sy', 'Synthwave', 'modelo-synthwave.html', 500, 200, 'Cuadrícula retro en magenta y cian'],
+  ['rn', 'Rojo y negro', 'modelo-rojo-negro.html', 500, 245, 'Hoja inclinada tipo cómic con bordes gruesos'],
+  ['dd', 'Doodle', 'modelo-doodle.html', 500, 250, 'Hojas de cuaderno dibujadas a mano con notitas'],
+  ['tm', 'Terminal', 'modelo-terminal.html', 600, 240, 'Estilo técnico con barra segmentada y "NEXT"'],
+  ['tm', 'Terminal compacto', 'modelo-terminal-compacto.html', 500, 150, 'Versión pequeña, también con "NEXT"'],
+  ['cy', 'Glitch', 'cyber-glitch.html', 540, 210, 'Panel amarillo y negro con esquinas cortadas y texto con falla'],
+  ['cy', 'Holograma', 'cyber-holograma.html', 520, 210, 'Pantalla holográfica cian que parpadea, con esquinas de mira'],
+  ['cy', 'Letrero de neón', 'cyber-neon-letrero.html', 540, 230, 'Letrero de neón rosa y cian sobre pared de ladrillo'],
+  ['cy', 'Corporativo rojo', 'cyber-corp-roja.html', 540, 200, 'Negro y rojo con portada hexagonal y barra en bloques'],
+  ['cy', 'Radar', 'cyber-radar.html', 380, 460, 'Radar con barrido giratorio y anillo de progreso con marcas'],
+  ['cy', 'Consola hacker', 'cyber-consola.html', 600, 250, 'Terminal verde con barra ASCII y "siguiente"'],
+  ['cy', 'Pase de acceso', 'cyber-pase.html', 540, 230, 'Credencial con ID, holograma y código de barras'],
+  ['cy', 'Barra HUD', 'cyber-barra-hud.html', 640, 100, 'Barra delgada con hexágono, texto con falla y progreso en bloques'],
+  ['vr', 'Postal', 'verano-postal.html', 580, 260, 'Postal de playa con sello, matasellos y letra a mano'],
+  ['vr', 'Atardecer', 'verano-atardecer.html', 580, 230, 'Puesta de sol con palmeras y mar'],
+  ['vr', 'Paleta helada', 'verano-paleta.html', 600, 210, 'Helado de palito con mordida y chispitas'],
+  ['vr', 'Tabla de surf', 'verano-surf.html', 620, 215, 'Tabla de surf con franjas; el progreso corre por el centro'],
+  ['vr', 'Chiringuito', 'verano-chiringuito.html', 580, 250, 'Letrero de madera con salvavidas y cuerda'],
+  ['vr', 'Piscina', 'verano-piscina.html', 580, 230, 'Agua con reflejos, flotador y boyas de carril'],
+  ['vr', 'Hawaiano', 'verano-hawaiano.html', 580, 240, 'Camisa hawaiana con hojas, flores y etiqueta'],
+  ['vr', 'Polaroid', 'verano-polaroid.html', 560, 335, 'Foto polaroid con cinta, sol y tira de fotos'],
+  ['vr', 'Flechas de playa', 'verano-flechas.html', 670, 245, 'Tres carteles de madera: título, artista y un pez con el tiempo; la portada va en el salvavidas'],
+  ['vr', 'Cabaña tiki', 'verano-tiki.html', 580, 330, 'Techo de paja, postes de bambú, carteles colgantes y barra de bambú como progreso'],
+  ['vr', 'Velero', 'verano-velero.html', 650, 340, 'Un barquito navega por el mar a medida que avanza la canción; la portada es el sol'],
+  ['vr', 'Carrito de helados', 'verano-helados.html', 640, 300, 'Carrito con toldo a rayas; el cono suma bolas de helado según el progreso'],
+  ['vr', 'Tablas colgantes', 'verano-tablas.html', 620, 300, 'Tres tablas de surf colgadas de un tronco con cuerdas'],
+  ['vr', 'Banderines', 'verano-banderines.html', 660, 270, 'Guirnalda de banderines que se van encendiendo con el progreso'],
+  ['vr', 'Poste de playa', 'verano-poste.html', 440, 725, 'Poste con 5 carteles de colores: título, artista, quién pidió y un pez que se llena con el progreso. La portada va en el salvavidas'],
+  ['q', 'Lista', 'queue.html', 480, 420, 'Lista vertical con las próximas canciones'],
+  ['q', 'Banner', 'queue-ticker.html', 780, 100, 'Barra que va rotando las próximas canciones'],
+  ['q', 'Tarjetas', 'queue-cards.html', 820, 280, 'Portadas de las próximas 4 canciones'],
+  ['q', 'Contador', 'queue-contador.html', 440, 110, 'Cuántas hay en cola y cuál sigue'],
+  ['al', 'Estallido', 'alerta-pedido.html', 700, 360, 'Estrella grande de "¡NUEVO PEDIDO!"'],
+  ['al', 'Barra', 'alerta-barra.html', 780, 145, 'Barra que baja desde arriba unos segundos']
+];
+const THEMES = [['', 'Pop'], ['neon', 'Neón'], ['sunny', 'Soleado'], ['mint', 'Menta']];
+const BGS = [['dark', 'Oscuro'], ['light', 'Claro'], ['check', 'Cuadros']];
+
+const base = location.protocol.startsWith('http') ? location.origin : 'http://localhost:3000';
+let theme = '', bg = 'dark', cat = 'all', live = false;
+let favs = []; try { favs = JSON.parse(localStorage.getItem('sr-fav') || '[]'); } catch {}
+const saveFavs = () => { try { localStorage.setItem('sr-fav', JSON.stringify(favs)); } catch {} };
+
+function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; setTimeout(() => (e.style.display = 'none'), 2000); }
+const q = extra => { const p = []; if (extra) p.push(extra); if (theme) p.push('theme=' + theme); return p.length ? '?' + p.join('&') : ''; };
+const realUrl = o => base + '/' + o[2] + q('');
+const previewSrc = o => o[2] + q(live ? '' : 'demo');
+const sizeOf = o => o[6] || (o[3] + ' × ' + o[4]);
+function copy(text) {
+  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast('Copiado'), () => prompt('Copia esta dirección:', text));
+}
+
+function chips(boxId, items, get, set) {
+  const box = $(boxId); box.textContent = '';
+  items.forEach(([v, label]) => {
+    const b = document.createElement('button'); b.className = 'chip' + (get() === v ? ' on' : ''); b.textContent = label;
+    b.onclick = () => { set(v); chips(boxId, items, get, set); render(); };
+    box.appendChild(b);
+  });
+}
+function buildControls() {
+  chips('themes', THEMES, () => theme, v => (theme = v));
+  chips('bgs', BGS, () => bg, v => (bg = v));
+  chips('cats', [['all', 'Todos'], ...Object.keys(CATS).map(k => [k, CHIP[k]]), ['fav', '⭐ Elegidos']], () => cat, v => (cat = v));
+}
+
+function renderPicked() {
+  const box = $('picked'), list = O.filter(o => favs.includes(o[2]));
+  box.hidden = !list.length; box.textContent = '';
+  if (!list.length) return;
+  const h = document.createElement('h3'); h.textContent = '⭐ Mis elegidos — pega cada dirección como fuente Navegador en OBS'; box.appendChild(h);
+  list.forEach(o => {
+    const r = document.createElement('div'); r.className = 'prow';
+    const n = document.createElement('b'); n.textContent = CHIP[o[0]] + ' · ' + o[1];
+    const s = document.createElement('span'); s.className = 'muted'; s.textContent = sizeOf(o);
+    const c = document.createElement('code'); c.textContent = realUrl(o);
+    const b = document.createElement('button'); b.className = 'b ghost'; b.textContent = 'Copiar'; b.onclick = () => copy(realUrl(o));
+    r.append(n, s, c, b); box.appendChild(r);
+  });
+}
+
+function fit() {
+  document.querySelectorAll('.pv').forEach(pv => {
+    const w = +pv.dataset.w, h = +pv.dataset.h, avail = pv.parentElement.clientWidth - 16;
+    const s = Math.min(1, avail / w, 232 / h);
+    pv.style.width = w * s + 'px'; pv.style.height = h * s + 'px';
+    const f = pv.firstChild; f.style.width = w + 'px'; f.style.height = h + 'px'; f.style.transform = 'scale(' + s + ')';
+  });
+}
+
+function render() {
+  renderPicked();
+  const root = $('list'); root.textContent = '';
+  Object.keys(CATS).forEach(k => {
+    if (cat !== 'all' && cat !== 'fav' && cat !== k) return;
+    const items = O.filter(o => o[0] === k && (cat !== 'fav' || favs.includes(o[2])));
+    if (!items.length) return;
+    const h = document.createElement('h2'); h.className = 'cat'; h.textContent = CATS[k] + (KIND[k] ? ' — ' + KIND[k] : ''); root.appendChild(h);
+    if (NOTES[k]) { const nt = document.createElement('p'); nt.className = 'muted'; nt.style.margin = '-4px 0 10px'; nt.textContent = NOTES[k]; root.appendChild(nt); }
+    const g = document.createElement('div'); g.className = 'grid'; root.appendChild(g);
+    items.forEach(o => {
+      const isFav = favs.includes(o[2]);
+      const c = document.createElement('div'); c.className = 'card' + (isFav ? ' fav' : '');
+      const head = document.createElement('div'); head.className = 'head';
+      const tx = document.createElement('div');
+      const t = document.createElement('b'); t.textContent = o[1];
+      const d = document.createElement('span'); d.className = 'muted'; d.textContent = o[5] + ' · ' + sizeOf(o);
+      tx.append(t, d);
+      const st = document.createElement('button'); st.className = 'star' + (isFav ? ' on' : ''); st.textContent = isFav ? '★' : '☆'; st.title = 'Elegir';
+      st.onclick = () => { favs = isFav ? favs.filter(x => x !== o[2]) : [...favs, o[2]]; saveFavs(); render(); };
+      head.append(tx, st);
+      const stage = document.createElement('div'); stage.className = 'stage bg-' + bg;
+      const pv = document.createElement('div'); pv.className = 'pv'; pv.dataset.w = o[3]; pv.dataset.h = o[4];
+      const f = document.createElement('iframe'); f.src = previewSrc(o); f.setAttribute('scrolling', 'no'); f.title = o[1];
+      pv.appendChild(f); stage.appendChild(pv);
+      const btns = document.createElement('div'); btns.className = 'btns';
+      const cp = document.createElement('button'); cp.className = 'b'; cp.textContent = 'Copiar dirección'; cp.onclick = () => copy(realUrl(o));
+      const op = document.createElement('button'); op.className = 'b ghost'; op.textContent = 'Abrir'; op.onclick = () => window.open(o[2] + q('demo'), '_blank');
+      btns.append(cp, op);
+      c.append(head, stage, btns); g.appendChild(c);
+    });
+  });
+  fit();
+}
+
+$('live').onchange = e => { live = e.target.checked; render(); };
+window.addEventListener('resize', fit);
+buildControls(); render();
+</script>
+</body>
+</html>

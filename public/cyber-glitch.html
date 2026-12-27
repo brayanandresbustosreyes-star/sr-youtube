@@ -1,0 +1,32 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Cyberpunk · Glitch</title>
+<link rel="stylesheet" href="base.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap');
+/* Tamaño recomendado en OBS: 540 x 210 */
+#stage { width: 540px; height: 210px; font-family: 'Rajdhani', 'Segoe UI', sans-serif; }
+.outer { position: absolute; left: 20px; top: 26px; width: 500px; height: 158px; background: #fcee0a; clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 26px 100%, 0 calc(100% - 26px)); }
+.inner { position: absolute; inset: 3px; background: #0b0b10; clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px)); }
+.inner::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px); }
+.tag { position: absolute; z-index: 3; left: 46px; top: 10px; background: #fcee0a; color: #0b0b10; font-family: 'Share Tech Mono', monospace; font-size: 13px; letter-spacing: 2px; padding: 2px 14px; transform: skewX(-14deg); }
+.cv { position: absolute; z-index: 2; left: 40px; top: 52px; width: 104px; height: 104px; background: #fcee0a; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); }
+.cv img { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); object-fit: cover; filter: contrast(1.15) saturate(.9); clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); background: #222; }
+.txt { position: absolute; z-index: 2; left: 166px; right: 44px; top: 50px; }
+.artist { font-family: 'Share Tech Mono', monospace; font-size: 14px; letter-spacing: 2.5px; text-transform: uppercase; color: #00f0ff; line-height: 1.6; }
+.title { font-size: 38px; font-weight: 700; color: #fcee0a; line-height: 1.15; padding: 4px 8px; margin: -2px -8px; animation: gl 3.4s infinite; }
+@keyframes gl { 0%,90%,100% { transform: none; text-shadow: none; } 91% { transform: translate(-2px,0); text-shadow: 3px 0 #00f0ff, -3px 0 #ff2a6d; } 93% { transform: translate(2px,1px); text-shadow: -3px 0 #00f0ff, 3px 0 #ff2a6d; } 95% { transform: translate(0,-1px); text-shadow: 4px 0 #00f0ff, -4px 0 #ff2a6d; } 97% { transform: none; text-shadow: none; } }
+.bar { position: absolute; z-index: 2; left: 166px; right: 44px; top: 128px; height: 11px; background: #1c1c26; clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }
+.bar i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(115deg, #fcee0a 0 8px, #d6cb07 8px 12px); transition: width 1s linear; }
+.times { position: absolute; z-index: 2; left: 166px; right: 44px; top: 142px; display: flex; justify-content: space-between; font-family: 'Share Tech Mono', monospace; font-size: 13px; color: #8c8ca0; }
+</style></head><body>
+<div id="stage"><div class="enter out" id="card">
+  <div class="outer"><div class="inner"></div></div>
+  <div class="tag">// NOW PLAYING</div>
+  <div class="cv"><img data-f="cover" alt=""></div>
+  <div class="txt">
+    <div class="artist mqbox"><span class="mq" data-f="artist"></span></div>
+    <div class="title mqbox"><span class="mq" data-f="title"></span></div>
+  </div>
+  <div class="bar"><i data-f="bar"></i></div>
+  <div class="times"><span data-f="cur">0:00</span><span data-f="dur">0:00</span></div>
+</div></div>
+<script src="glass.js"></script><script>Glass.run({ root: '#card' });</script></body></html>

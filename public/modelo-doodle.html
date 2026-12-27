@@ -1,0 +1,36 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Doodle</title>
+<link rel="stylesheet" href="base.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap');
+/* Tamaño recomendado en OBS: 500 x 250 */
+#stage { width: 500px; height: 250px; font-family: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', cursive; }
+.sheet { position: absolute; border: 2px solid #3a3a3a; border-radius: 255px 14px 225px 14px / 14px 225px 14px 255px; }
+.s3 { left: 34px; top: 92px; width: 420px; height: 130px; background: #cfcfcf; transform: rotate(2.6deg) skewX(-3deg); }
+.s2 { left: 24px; top: 70px; width: 420px; height: 130px; background: #ffb9d4; transform: rotate(-1.4deg) skewX(2deg); }
+.s1 { left: 16px; top: 46px; width: 424px; height: 134px; background: #9ad7ee; transform: rotate(-2.4deg) skewX(-2deg); }
+.cover { position: absolute; left: 22px; top: 20px; width: 94px; height: 94px; object-fit: cover; border: 2px solid #222; border-radius: 6px 3px 7px 3px; box-shadow: 7px 7px 0 #1e8fff; background: #444; }
+.txt { position: absolute; left: 140px; right: 22px; top: 14px; }
+.txt .mqbox { padding: 2px 4px; margin: -2px -4px; }
+.artist { font-size: 22px; font-weight: 400; color: #1b1b1b; line-height: 1.25; }
+.title { font-size: 27px; font-weight: 700; color: #111; line-height: 1.25; }
+.bar { position: absolute; left: 140px; right: 24px; top: 82px; height: 26px; background: #2c2c2c; border: 2px solid #222; border-radius: 255px 8px 225px 8px / 8px 225px 8px 255px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: #a6f28a; border-right: 2px solid #222; transition: width 1s linear; }
+.times { position: absolute; left: 140px; right: 24px; top: 110px; display: flex; justify-content: space-between; font-size: 15px; font-weight: 700; color: #1b1b1b; }
+.notes { position: absolute; right: 22px; top: 6px; font-size: 38px; color: #111; line-height: 1; }
+.notes span { display: inline-block; animation: hop 1.4s ease-in-out infinite; } .notes span:nth-child(2) { animation-delay: -.5s; font-size: 30px; margin-left: 8px; }
+@keyframes hop { 0%,100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-7px) rotate(8deg); } }
+</style></head><body>
+<div id="stage"><div class="enter out" id="card">
+  <div class="sheet s3"></div><div class="sheet s2"></div>
+  <div class="sheet s1">
+    <img class="cover" data-f="cover" alt="">
+    <div class="txt">
+      <div class="artist mqbox"><span class="mq" data-f="artist"></span></div>
+      <div class="title mqbox"><span class="mq" data-f="title"></span></div>
+    </div>
+    <div class="bar"><i data-f="bar"></i></div>
+    <div class="times"><span data-f="cur">0:00</span><span data-f="dur">0:00</span></div>
+  </div>
+  <div class="notes"><span>♪</span><span>♫</span></div>
+</div></div>
+<script src="glass.js"></script><script>Glass.run({ root: '#card' });</script></body></html>

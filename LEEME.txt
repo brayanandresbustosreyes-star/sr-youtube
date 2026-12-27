@@ -1,0 +1,25 @@
+SONG REQUEST - YouTube Music (Pear Desktop) para Twitch
+
+ANTES DE EMPEZAR
+1) Instala Pear Desktop (YouTube Music de escritorio) e inicia sesion.
+2) En la app: Complementos > Servidor API [Beta] > Habilitado
+   y Estrategia de autorizacion = "Sin autorizacion".
+3) Instala Node.js (nodejs.org, version LTS).
+
+USO
+1) Abre Pear Desktop y pon una cancion.
+2) Doble click en start.bat (la primera vez instala lo necesario).
+3) Se abre el panel en http://localhost:3000
+   - "Conectar con Twitch" e inicia sesion.
+   - Agrega los overlays en OBS (direcciones en el panel).
+4) En el chat: !sr <link o nombre>, !cola, !cancion, !quitar
+   Mods: !skip, !volumen 40, !pausa
+
+OVERLAYS
+- En el panel, boton "Abrir la galeria de overlays": ves los 58 disenos en vivo,
+  eliges tus favoritos con la estrella y copias las direcciones para OBS.
+- Cambia los colores con ?theme=neon, ?theme=sunny o ?theme=mint al final de la direccion.
+- Hay dos familias: estilo Muse Dash (colorido) y estilo cristal (moderno, con los colores de la portada).
+- Modelos: Muse Dash, Cristal, Neon arcade, Dark Pro, Synthwave, Rojo y negro, Doodle, Terminal y Cyberpunk (8 disenos), Verano (15 disenos) (cada uno en su seccion).
+- Cuando una cancion pedida termina, se borra sola de la cola de YouTube Music para que no se repita.
+  Ajuste 'No repetir canciones pedidas (min)' en el panel (0 = permitir repetir).

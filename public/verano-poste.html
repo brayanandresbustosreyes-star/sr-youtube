@@ -1,0 +1,72 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Verano · Poste de playa</title>
+<link rel="stylesheet" href="base.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Fredoka:wght@500;600&display=swap');
+/* Tamaño recomendado en OBS: 440 x 725 */
+#stage { width: 440px; height: 725px; font-family: 'Lilita One', 'Fredoka', 'Trebuchet MS', sans-serif; }
+.post { position: absolute; left: 205px; top: 14px; width: 32px; height: 650px; border-radius: 14px 14px 4px 4px; background: linear-gradient(90deg, #8a5524, #c08240 45%, #7a4a1d); box-shadow: inset 0 0 0 2px rgba(60,30,5,.45); }
+.post::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: repeating-linear-gradient(3deg, rgba(0,0,0,.14) 0 2px, transparent 2px 12px); }
+
+/* carteles */
+.s { position: absolute; filter: drop-shadow(0 5px 3px rgba(0,0,0,.32)); animation: sway 4.4s ease-in-out infinite; }
+.s:nth-of-type(2) { animation-delay: -.6s; } .s:nth-of-type(3) { animation-delay: -1.4s; } .s:nth-of-type(4) { animation-delay: -2.2s; } .s:nth-of-type(5) { animation-delay: -3s; } .s:nth-of-type(6) { animation-delay: -3.7s; }
+@keyframes sway { 0%,100% { transform: rotate(-1.1deg); } 50% { transform: rotate(1.1deg); } }
+.s .o, .s .f { position: absolute; clip-path: var(--cp); }
+.s .o { inset: 0; background: var(--o); }
+.s .f { inset: 4px; overflow: hidden; background: linear-gradient(180deg, var(--c1), var(--c2)); }
+.s .f::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(4deg, rgba(0,0,0,.09) 0 2px, transparent 2px 11px), repeating-linear-gradient(-3deg, rgba(255,255,255,.14) 0 1px, transparent 1px 15px); }
+.s .t { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--t); line-height: 1.15; }
+.s .t .mqbox { width: 100%; padding: 3px 4px; margin: -3px -4px; }
+.nail { position: absolute; z-index: 5; left: 215px; width: 10px; height: 10px; border-radius: 50%; background: #3a2412; box-shadow: inset 1px 1px 0 rgba(255,255,255,.35); }
+
+.s1 { left: 52px; top: 22px; width: 336px; height: 78px; --cp: polygon(2% 22%, 5% 8%, 18% 2%, 34% 8%, 52% 1%, 72% 7%, 90% 2%, 97% 12%, 99% 40%, 100% 60%, 96% 86%, 86% 98%, 66% 92%, 46% 100%, 26% 93%, 8% 99%, 2% 84%, 0 56%); --o: #2a7a1c; --c1: #7be04a; --c2: #44c630; --t: #1f6b19; }
+.s2 { left: 36px; top: 112px; width: 368px; height: 88px; --cp: polygon(0.0% 50.0%, 2.5% 44.9%, 5.0% 40.1%, 7.5% 35.6%, 10.0% 31.4%, 12.5% 27.5%, 15.0% 23.9%, 17.5% 20.5%, 20.0% 17.4%, 22.5% 14.6%, 25.0% 12.0%, 27.5% 9.7%, 30.0% 7.7%, 32.5% 5.9%, 35.0% 4.3%, 37.5% 3.0%, 40.0% 1.9%, 42.5% 1.1%, 45.0% 0.5%, 47.5% 0.1%, 50.0% 0.0%, 52.5% 0.1%, 55.0% 0.5%, 57.5% 1.1%, 60.0% 1.9%, 62.5% 3.0%, 65.0% 4.3%, 67.5% 5.9%, 70.0% 7.7%, 72.5% 9.7%, 75.0% 12.0%, 77.5% 14.6%, 80.0% 17.4%, 82.5% 20.5%, 85.0% 23.9%, 87.5% 27.5%, 90.0% 31.4%, 92.5% 35.6%, 95.0% 40.1%, 97.5% 44.9%, 100.0% 50.0%, 100.0% 50.0%, 97.5% 55.1%, 95.0% 59.9%, 92.5% 64.4%, 90.0% 68.6%, 87.5% 72.5%, 85.0% 76.1%, 82.5% 79.5%, 80.0% 82.6%, 77.5% 85.4%, 75.0% 88.0%, 72.5% 90.3%, 70.0% 92.3%, 67.5% 94.1%, 65.0% 95.7%, 62.5% 97.0%, 60.0% 98.1%, 57.5% 98.9%, 55.0% 99.5%, 52.5% 99.9%, 50.0% 100.0%, 47.5% 99.9%, 45.0% 99.5%, 42.5% 98.9%, 40.0% 98.1%, 37.5% 97.0%, 35.0% 95.7%, 32.5% 94.1%, 30.0% 92.3%, 27.5% 90.3%, 25.0% 88.0%, 22.5% 85.4%, 20.0% 82.6%, 17.5% 79.5%, 15.0% 76.1%, 12.5% 72.5%, 10.0% 68.6%, 7.5% 64.4%, 5.0% 59.9%, 2.5% 55.1%, 0.0% 50.0%); --o: #2a79a8; --c1: #86d0ee; --c2: #4aa8d8; --t: #fff; }
+.s3 { left: 24px; top: 212px; width: 392px; height: 94px; --cp: polygon(0 12%, 86% 6%, 100% 50%, 88% 94%, 0 88%, 7% 50%); --o: #c21f7a; --c1: #ff7cc1; --c2: #ff4fa8; --t: #fff0c8; }
+.s4 { left: 56px; top: 318px; width: 330px; height: 80px; --cp: polygon(100% 12%, 14% 6%, 0 50%, 12% 94%, 100% 88%, 93% 50%); --o: #c27a0a; --c1: #ffc95e; --c2: #ffa91f; --t: #8a4b08; }
+.s5 { left: 62px; top: 410px; width: 316px; height: 86px; --cp: polygon(0 4%, 13% 36%, 28% 12%, 52% 2%, 80% 18%, 100% 50%, 80% 82%, 52% 98%, 28% 88%, 13% 64%, 0 96%, 6% 50%); --o: #1f9a6a; --c1: #8ff0c6; --c2: #5ddca9; --t: #14694a; }
+
+.s1 .t { left: 20px; right: 20px; top: 6px; bottom: 6px; font-size: 25px; letter-spacing: 1px; gap: 12px; white-space: nowrap; }
+.s1 .t b { font-weight: 400; font-size: 26px; }
+.s2 .t { left: 64px; right: 64px; top: 12px; bottom: 12px; font-size: 31px; text-shadow: 2px 2px 0 #2a79a8; }
+.s3 .t { left: 66px; right: 72px; top: 10px; bottom: 10px; font-size: 28px; text-shadow: 2px 2px 0 #c21f7a; }
+.s4 .t { left: 76px; right: 52px; top: 10px; bottom: 10px; font-size: 23px; letter-spacing: .5px; text-shadow: 1px 1px 0 rgba(255,235,180,.6); }
+.s4 .t .mq[data-f="req"]:empty { display: inline-block; }
+.s4 .t .mq[data-f="req"]:empty::before { content: "DE LA PLAYLIST"; }
+.s5 .t { left: 70px; right: 74px; top: 8px; bottom: 8px; font-size: 26px; letter-spacing: 1px; z-index: 3; }
+.pf { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: linear-gradient(180deg, #2fc78a, #17a56f); box-shadow: 2px 0 0 rgba(20,105,74,.4); transition: width 1s linear; }
+
+.ring { position: absolute; z-index: 4; left: 100px; top: 506px; width: 176px; height: 176px; border-radius: 50%; transform: rotate(-14deg);
+  background: conic-gradient(#e63946 0 12.5%, #fff 12.5% 25%, #e63946 25% 37.5%, #fff 37.5% 50%, #e63946 50% 62.5%, #fff 62.5% 75%, #e63946 75% 87.5%, #fff 87.5%);
+  box-shadow: 0 7px 10px rgba(0,0,0,.32), inset 0 0 0 3px rgba(0,0,0,.18); }
+.ring::before { content: ""; position: absolute; left: 36px; top: 36px; width: 104px; height: 104px; border-radius: 50%; box-shadow: 0 0 0 4px rgba(0,0,0,.2); }
+.ring img { position: absolute; left: 38px; top: 38px; width: 100px; height: 100px; border-radius: 50%; object-fit: cover; transform: rotate(14deg); background: #4aa8d8; }
+.water { position: absolute; z-index: 1; left: 24px; top: 676px; width: 392px; height: 42px; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #a6e3f8, #55b6e6 70%); box-shadow: inset 0 -4px 0 rgba(30,110,170,.25); }
+.sand { position: absolute; z-index: 2; left: 70px; top: 646px; width: 300px; height: 56px; border-radius: 50%; background: linear-gradient(180deg, #f8de8e, #e9b84f); box-shadow: inset 0 -5px 0 rgba(180,120,30,.25); }
+.stone { position: absolute; z-index: 3; border-radius: 50%; background: #9aa3ad; box-shadow: inset -2px -2px 0 rgba(0,0,0,.18); }
+.grass { position: absolute; z-index: 3; left: 262px; top: 590px; width: 66px; height: 90px; }
+</style></head><body>
+<div id="stage"><div class="enter out" id="card">
+  <div class="water"></div><div class="sand"></div>
+  <i class="stone" style="left:108px;top:688px;width:22px;height:12px"></i><i class="stone" style="left:300px;top:690px;width:16px;height:10px"></i>
+  <div class="post"></div>
+
+  <div class="s s1"><div class="o"></div><div class="f"></div>
+    <div class="t"><b>&#9875;</b><span data-f="tag">SONANDO AHORA</span><b>&#9875;</b></div></div>
+  <div class="s s2"><div class="o"></div><div class="f"></div>
+    <div class="t"><div class="mqbox"><span class="mq" data-f="title"></span></div></div></div>
+  <div class="s s3"><div class="o"></div><div class="f"></div>
+    <div class="t"><div class="mqbox"><span class="mq" data-f="artist"></span></div></div></div>
+  <div class="s s4"><div class="o"></div><div class="f"></div>
+    <div class="t"><div class="mqbox"><span class="mq" data-f="req"></span></div></div></div>
+  <div class="s s5"><div class="o"></div><div class="f"><i class="pf" data-f="bar"></i></div>
+    <div class="t"><span><span data-f="cur">0:00</span> / <span data-f="dur">0:00</span></span></div></div>
+
+  <i class="nail" style="top:30px"></i><i class="nail" style="top:121px"></i><i class="nail" style="top:222px"></i><i class="nail" style="top:327px"></i><i class="nail" style="top:420px"></i>
+  <div class="ring"><img data-f="cover" alt=""></div>
+  <svg class="grass" viewBox="0 0 66 90"><g fill="#3fae3a" stroke="#217a22" stroke-width="1.5"><path d="M30 90 C26 60 30 34 22 6 C38 30 40 60 36 90Z"/><path d="M38 90 C46 62 52 40 64 18 C58 50 52 70 46 90Z"/><path d="M24 90 C16 70 8 56 0 46 C14 52 22 66 30 90Z"/><path d="M42 90 C50 78 58 72 66 70 C58 80 52 86 48 90Z"/></g></svg>
+</div></div>
+<script src="glass.js"></script>
+<script>
+Glass.run({ root: '#card', onPause(p) { const t = document.querySelector('[data-f="tag"]'); t.textContent = p ? 'EN PAUSA' : 'SONANDO AHORA'; } });
+</script></body></html>

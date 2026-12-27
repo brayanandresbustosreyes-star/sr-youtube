@@ -1,0 +1,50 @@
+@import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Fredoka:wght@500;600&display=swap');
+/* =====================================================
+   ESTILO "CARTEL DE PLAYA" (dibujo animado: madera, contornos gruesos, colores vivos)
+   Lo comparten los overlays verano-*.html que usan carteles de madera
+   ===================================================== */
+body { font-family: 'Lilita One', 'Fredoka', 'Trebuchet MS', sans-serif; }
+
+.s { position: absolute; filter: drop-shadow(0 5px 3px rgba(0,0,0,.32)); animation: sway 4.4s ease-in-out infinite; }
+.s.still { animation: none; }
+@keyframes sway { 0%,100% { transform: rotate(-1.1deg); } 50% { transform: rotate(1.1deg); } }
+.s .o, .s .f { position: absolute; clip-path: var(--cp); }
+.s .o { inset: 0; background: var(--o); }
+.s .f { inset: 4px; overflow: hidden; background: linear-gradient(180deg, var(--c1), var(--c2)); }
+.s .f::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(4deg, rgba(0,0,0,.09) 0 2px, transparent 2px 11px), repeating-linear-gradient(-3deg, rgba(255,255,255,.14) 0 1px, transparent 1px 15px); }
+.s .t { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--t); text-shadow: 2px 2px 0 var(--ts, transparent); line-height: 1.15; padding: var(--pad, 6px 20px); white-space: nowrap; }
+.s .t .mqbox { width: 100%; padding: 3px 4px; margin: -3px -4px; }
+.pf { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; box-shadow: 2px 0 0 rgba(0,0,0,.15); transition: width 1s linear; }
+
+/* formas */
+.shp-plank { --cp: polygon(2% 22%, 5% 8%, 18% 2%, 34% 8%, 52% 1%, 72% 7%, 90% 2%, 97% 12%, 99% 40%, 100% 60%, 96% 86%, 86% 98%, 66% 92%, 46% 100%, 26% 93%, 8% 99%, 2% 84%, 0 56%); }
+.shp-surf  { --cp: polygon(0.0% 50.0%, 2.5% 44.9%, 5.0% 40.1%, 7.5% 35.6%, 10.0% 31.4%, 12.5% 27.5%, 15.0% 23.9%, 17.5% 20.5%, 20.0% 17.4%, 22.5% 14.6%, 25.0% 12.0%, 27.5% 9.7%, 30.0% 7.7%, 32.5% 5.9%, 35.0% 4.3%, 37.5% 3.0%, 40.0% 1.9%, 42.5% 1.1%, 45.0% 0.5%, 47.5% 0.1%, 50.0% 0.0%, 52.5% 0.1%, 55.0% 0.5%, 57.5% 1.1%, 60.0% 1.9%, 62.5% 3.0%, 65.0% 4.3%, 67.5% 5.9%, 70.0% 7.7%, 72.5% 9.7%, 75.0% 12.0%, 77.5% 14.6%, 80.0% 17.4%, 82.5% 20.5%, 85.0% 23.9%, 87.5% 27.5%, 90.0% 31.4%, 92.5% 35.6%, 95.0% 40.1%, 97.5% 44.9%, 100.0% 50.0%, 100.0% 50.0%, 97.5% 55.1%, 95.0% 59.9%, 92.5% 64.4%, 90.0% 68.6%, 87.5% 72.5%, 85.0% 76.1%, 82.5% 79.5%, 80.0% 82.6%, 77.5% 85.4%, 75.0% 88.0%, 72.5% 90.3%, 70.0% 92.3%, 67.5% 94.1%, 65.0% 95.7%, 62.5% 97.0%, 60.0% 98.1%, 57.5% 98.9%, 55.0% 99.5%, 52.5% 99.9%, 50.0% 100.0%, 47.5% 99.9%, 45.0% 99.5%, 42.5% 98.9%, 40.0% 98.1%, 37.5% 97.0%, 35.0% 95.7%, 32.5% 94.1%, 30.0% 92.3%, 27.5% 90.3%, 25.0% 88.0%, 22.5% 85.4%, 20.0% 82.6%, 17.5% 79.5%, 15.0% 76.1%, 12.5% 72.5%, 10.0% 68.6%, 7.5% 64.4%, 5.0% 59.9%, 2.5% 55.1%, 0.0% 50.0%); }
+.shp-arrR  { --cp: polygon(0 12%, 86% 6%, 100% 50%, 88% 94%, 0 88%, 7% 50%); }
+.shp-arrL  { --cp: polygon(100% 12%, 14% 6%, 0 50%, 12% 94%, 100% 88%, 93% 50%); }
+.shp-fish  { --cp: polygon(0 4%, 13% 36%, 28% 12%, 52% 2%, 80% 18%, 100% 50%, 80% 82%, 52% 98%, 28% 88%, 13% 64%, 0 96%, 6% 50%); }
+.shp-pill  { --cp: inset(0 round 22px); }
+.shp-roof  { --cp: polygon(12% 0, 88% 0, 100% 86%, 96% 100%, 90% 88%, 84% 100%, 78% 88%, 72% 100%, 66% 88%, 60% 100%, 54% 88%, 48% 100%, 42% 88%, 36% 100%, 30% 88%, 24% 100%, 18% 88%, 12% 100%, 6% 88%, 3% 100%, 0 86%); }
+
+/* colores: --o contorno, --c1/--c2 degradado, --t texto, --ts sombra del texto */
+.c-green  { --o: #2a7a1c; --c1: #7be04a; --c2: #44c630; --t: #1f6b19; --ts: rgba(255,255,255,.3); }
+.c-blue   { --o: #2a79a8; --c1: #86d0ee; --c2: #4aa8d8; --t: #fff;    --ts: #2a79a8; }
+.c-pink   { --o: #c21f7a; --c1: #ff7cc1; --c2: #ff4fa8; --t: #fff0c8; --ts: #c21f7a; }
+.c-orange { --o: #c27a0a; --c1: #ffc95e; --c2: #ffa91f; --t: #8a4b08; --ts: rgba(255,235,180,.6); }
+.c-teal   { --o: #1f9a6a; --c1: #8ff0c6; --c2: #5ddca9; --t: #14694a; --ts: rgba(255,255,255,.4); }
+.c-yellow { --o: #b8860b; --c1: #ffe98a; --c2: #ffcf3a; --t: #7a4b00; --ts: rgba(255,255,255,.5); }
+.c-red    { --o: #9c1f2c; --c1: #ff7a86; --c2: #e63946; --t: #fff;    --ts: #7a1020; }
+.c-wood   { --o: #4a2c12; --c1: #d9a366; --c2: #b27c42; --t: #fff;    --ts: #3a2412; }
+
+/* salvavidas con la portada dentro */
+.ring { position: absolute; width: var(--rs, 150px); height: var(--rs, 150px); border-radius: 50%; transform: rotate(-14deg);
+  background: conic-gradient(#e63946 0 12.5%, #fff 12.5% 25%, #e63946 25% 37.5%, #fff 37.5% 50%, #e63946 50% 62.5%, #fff 62.5% 75%, #e63946 75% 87.5%, #fff 87.5%);
+  box-shadow: 0 7px 10px rgba(0,0,0,.32), inset 0 0 0 3px rgba(0,0,0,.18); }
+.ring::before { content: ""; position: absolute; left: 20%; top: 20%; width: 60%; height: 60%; border-radius: 50%; box-shadow: 0 0 0 4px rgba(0,0,0,.2); }
+.ring img { position: absolute; left: 21.5%; top: 21.5%; width: 57%; height: 57%; border-radius: 50%; object-fit: cover; transform: rotate(14deg); background: #4aa8d8; }
+
+/* cuerda y clavos */
+.rope { position: absolute; background: repeating-linear-gradient(135deg, #e6c88f 0 4px, #b58a4a 4px 8px); border-radius: 3px; }
+.nail { position: absolute; z-index: 5; width: 10px; height: 10px; border-radius: 50%; background: #3a2412; box-shadow: inset 1px 1px 0 rgba(255,255,255,.35); }
+.wood { background: linear-gradient(180deg, #c18a4a, #8f5a28); box-shadow: inset 0 0 0 3px #4a2c12; }
+.wood::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: repeating-linear-gradient(3deg, rgba(0,0,0,.14) 0 2px, transparent 2px 11px); pointer-events: none; }

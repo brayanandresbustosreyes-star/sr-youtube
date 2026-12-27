@@ -1,0 +1,31 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Cyberpunk · Letrero de neón</title>
+<link rel="stylesheet" href="base.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Tilt+Neon&display=swap');
+/* Tamaño recomendado en OBS: 540 x 230 */
+#stage { width: 540px; height: 230px; font-family: 'Tilt Neon', 'Trebuchet MS', sans-serif; }
+.wall { position: absolute; left: 16px; top: 16px; width: 508px; height: 190px; background: #0c0710; border: 3px solid #1b1224; border-radius: 12px; box-shadow: 0 0 0 2px #2a1b3a, 0 14px 30px rgba(0,0,0,.6);
+  background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 2px, transparent 2px 24px), repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 2px, transparent 2px 48px); }
+.frame { position: absolute; inset: 14px; border: 3px solid #ff3dcb; border-radius: 16px; box-shadow: 0 0 8px #ff3dcb, 0 0 22px rgba(255,61,203,.7), inset 0 0 14px rgba(255,61,203,.5); }
+.cover { position: absolute; left: 36px; top: 46px; width: 100px; height: 100px; border-radius: 50%; border: 4px solid #00f0ff; object-fit: cover; box-shadow: 0 0 8px #00f0ff, 0 0 20px rgba(0,240,255,.7), inset 0 0 10px rgba(0,240,255,.5); background: #111; }
+.live { position: absolute; right: 36px; top: 24px; font-size: 15px; color: #ff6b6b; text-shadow: 0 0 6px #ff3b3b, 0 0 14px #ff3b3b; letter-spacing: 3px; animation: blink 1.6s infinite; background: #0c0710; padding: 0 8px; }
+.txt { position: absolute; left: 156px; right: 36px; top: 54px; }
+.title { font-size: 38px; color: #ffe0f8; line-height: 1.2; text-shadow: 0 0 5px #ff3dcb, 0 0 14px #ff3dcb, 0 0 30px #ff3dcb; padding: 6px 10px; margin: -6px -10px; animation: nflick 6s infinite; }
+@keyframes nflick { 0%,17%,19%,60%,62%,100% { opacity: 1; } 18% { opacity: .45; } 61% { opacity: .6; } }
+.artist { font-size: 21px; color: #d6fbff; line-height: 1.3; text-shadow: 0 0 5px #00f0ff, 0 0 14px #00f0ff; padding: 4px 10px; margin: -4px -10px; }
+.tube { position: absolute; left: 156px; right: 36px; top: 138px; height: 9px; border-radius: 6px; border: 1px solid rgba(0,240,255,.55); background: rgba(0,240,255,.12); }
+.tube i { display: block; height: 100%; width: 0; border-radius: 6px; background: #aef8ff; box-shadow: 0 0 8px #00f0ff, 0 0 18px #00f0ff; transition: width 1s linear; }
+.times { position: absolute; left: 156px; right: 36px; top: 152px; display: flex; justify-content: space-between; font-size: 15px; color: #d6fbff; text-shadow: 0 0 6px #00f0ff; }
+</style></head><body>
+<div id="stage"><div class="enter out" id="card"><div class="wall">
+  <div class="frame"></div>
+  <img class="cover" data-f="cover" alt="">
+  <div class="live">♪ EN VIVO</div>
+  <div class="txt">
+    <div class="title mqbox"><span class="mq" data-f="title"></span></div>
+    <div class="artist mqbox"><span class="mq" data-f="artist"></span></div>
+  </div>
+  <div class="tube"><i data-f="bar"></i></div>
+  <div class="times"><span data-f="cur">0:00</span><span data-f="dur">0:00</span></div>
+</div></div></div>
+<script src="glass.js"></script><script>Glass.run({ root: '#card' });</script></body></html>

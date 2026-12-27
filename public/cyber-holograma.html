@@ -1,0 +1,37 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Cyberpunk · Holograma</title>
+<link rel="stylesheet" href="base.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap');
+/* Tamaño recomendado en OBS: 520 x 210 */
+#stage { width: 520px; height: 210px; font-family: 'Rajdhani', sans-serif; color: #00f0ff; }
+.holo { position: absolute; left: 22px; top: 22px; width: 476px; height: 162px; border: 1px solid rgba(0,240,255,.55); background: linear-gradient(180deg, rgba(0,240,255,.17), rgba(0,240,255,.05));
+  box-shadow: 0 0 26px rgba(0,240,255,.28), inset 0 0 34px rgba(0,240,255,.12); animation: flick 4.5s infinite; }
+.holo::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,240,255,.08) 0 1px, transparent 1px 3px); }
+@keyframes flick { 0%,92%,100% { opacity: 1; } 93% { opacity: .65; } 94% { opacity: 1; } 96% { opacity: .75; } }
+.c { position: absolute; width: 16px; height: 16px; border: 0 solid #00f0ff; } .c1 { left: -4px; top: -4px; border-width: 3px 0 0 3px; } .c2 { right: -4px; top: -4px; border-width: 3px 3px 0 0; } .c3 { left: -4px; bottom: -4px; border-width: 0 0 3px 3px; } .c4 { right: -4px; bottom: -4px; border-width: 0 3px 3px 0; }
+.cv { position: absolute; left: 20px; top: 28px; width: 112px; height: 112px; background: #00f0ff; border: 1px solid #00f0ff; overflow: hidden; }
+.cv img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; filter: grayscale(1) contrast(1.25) brightness(1.1); }
+.cv::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,20,30,.35) 0 1px, transparent 1px 3px); }
+.rd { position: absolute; right: 16px; top: 10px; font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 2px; color: rgba(0,240,255,.75); }
+.lbl { position: absolute; left: 152px; top: 10px; font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 3px; color: rgba(0,240,255,.75); }
+.txt { position: absolute; left: 152px; right: 22px; top: 32px; }
+.title { font-size: 36px; font-weight: 700; color: #b8fbff; text-shadow: 0 0 10px rgba(0,240,255,.9); line-height: 1.15; padding: 4px 8px; margin: -4px -8px; }
+.artist { font-family: 'Share Tech Mono', monospace; font-size: 15px; letter-spacing: 2px; text-transform: uppercase; line-height: 1.6; text-shadow: 0 0 6px rgba(0,240,255,.7); }
+.line { position: absolute; left: 152px; right: 22px; top: 112px; height: 2px; background: rgba(0,240,255,.28); }
+.line i { display: block; position: relative; height: 100%; width: 0; background: #00f0ff; box-shadow: 0 0 8px #00f0ff; transition: width 1s linear; }
+.line i::after { content: ""; position: absolute; right: -5px; top: -4px; width: 10px; height: 10px; background: #fff; transform: rotate(45deg); box-shadow: 0 0 10px #00f0ff; }
+.ticks { position: absolute; left: 152px; right: 22px; top: 118px; height: 7px; background: repeating-linear-gradient(90deg, rgba(0,240,255,.6) 0 1px, transparent 1px 12px); }
+.times { position: absolute; left: 152px; right: 22px; top: 130px; display: flex; justify-content: space-between; font-family: 'Share Tech Mono', monospace; font-size: 13px; }
+</style></head><body>
+<div id="stage"><div class="enter out" id="card"><div class="holo">
+  <i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i>
+  <div class="cv"><img data-f="cover" alt=""></div>
+  <div class="lbl">&#9654; NOW PLAYING</div><div class="rd">SEÑAL 100%</div>
+  <div class="txt">
+    <div class="title mqbox"><span class="mq" data-f="title"></span></div>
+    <div class="artist mqbox"><span class="mq" data-f="artist"></span></div>
+  </div>
+  <div class="line"><i data-f="bar"></i></div><div class="ticks"></div>
+  <div class="times"><span data-f="cur">0:00</span><span data-f="dur">0:00</span></div>
+</div></div></div>
+<script src="glass.js"></script><script>Glass.run({ root: '#card' });</script></body></html>

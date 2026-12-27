@@ -1,0 +1,36 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Cyberpunk · Corporativo rojo</title>
+<link rel="stylesheet" href="base.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Share+Tech+Mono&display=swap');
+/* Tamaño recomendado en OBS: 540 x 200 */
+#stage { width: 540px; height: 200px; font-family: 'Chakra Petch', 'Segoe UI', sans-serif; }
+.panel { position: absolute; left: 18px; top: 22px; width: 504px; height: 148px; background: #0a0a0c; border-left: 6px solid #ff2a3d; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%); box-shadow: inset 0 0 40px rgba(255,42,61,.08); }
+.stripes { position: absolute; right: 0; top: 0; width: 96px; height: 26px; background: repeating-linear-gradient(135deg, #ff2a3d 0 6px, transparent 6px 14px); }
+.hdr { position: absolute; left: 156px; top: 12px; font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 1.5px; color: #ff2a3d; white-space: nowrap; }
+.hex { position: absolute; left: 30px; top: 22px; width: 112px; height: 112px; background: #ff2a3d; clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%); }
+.hex img { position: absolute; inset: 5px; width: calc(100% - 10px); height: calc(100% - 10px); object-fit: cover; clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%); filter: grayscale(.6) contrast(1.15); background: #222; }
+.txt { position: absolute; left: 156px; right: 30px; top: 34px; }
+.title { font-size: 30px; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: .5px; line-height: 1.25; padding: 3px 6px; margin: -3px -6px; }
+.artist { font-size: 16px; font-weight: 600; color: #ff2a3d; letter-spacing: 3px; text-transform: uppercase; line-height: 1.5; }
+.seg { position: absolute; left: 156px; right: 30px; top: 104px; display: flex; gap: 3px; height: 12px; }
+.seg i { flex: 1; background: #25252b; transform: skewX(-20deg); } .seg i.on { background: #ff2a3d; box-shadow: 0 0 6px rgba(255,42,61,.7); } .seg i.head { background: #fff; }
+.times { position: absolute; left: 156px; right: 30px; top: 120px; display: flex; justify-content: space-between; font-family: 'Share Tech Mono', monospace; font-size: 13px; color: #8a8a94; }
+</style></head><body>
+<div id="stage"><div class="enter out" id="card"><div class="panel">
+  <div class="stripes"></div>
+  <div class="hdr">&gt; ACCESO CONCEDIDO // PISTA OK</div>
+  <div class="hex"><img data-f="cover" alt=""></div>
+  <div class="txt">
+    <div class="title mqbox"><span class="mq" data-f="title"></span></div>
+    <div class="artist mqbox"><span class="mq" data-f="artist"></span></div>
+  </div>
+  <div class="seg" id="seg"></div>
+  <div class="times"><span data-f="cur">0:00</span><span data-f="dur">0:00</span></div>
+</div></div></div>
+<script src="glass.js"></script>
+<script>
+const seg = document.getElementById('seg'), N = 30, blocks = [];
+for (let i = 0; i < N; i++) { const b = document.createElement('i'); seg.appendChild(b); blocks.push(b); }
+let last = -1; const paint = on => { if (on === last) return; last = on; blocks.forEach((b, i) => { b.classList.toggle('on', i < on); b.classList.toggle('head', on > 0 && i === on - 1); }); };
+Glass.run({ root: '#card', onSong() { last = -1; paint(0); }, onProgress(t, d) { paint(Math.round(t / d * N)); } });
+</script></body></html>

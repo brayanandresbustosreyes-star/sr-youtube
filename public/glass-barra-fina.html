@@ -1,0 +1,20 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="glass.css"><title>Barra fina</title>
+<style>
+/* Tamaño recomendado en OBS: 480 x 70 */
+#stage { width: 480px; height: 70px; }
+.card { left: 10px; top: 12px; width: 460px; height: 46px; border-radius: 23px; background: rgba(14,14,16,.93); border: 1px solid rgba(255,255,255,.1); }
+.pi { position: absolute; z-index: 3; left: 20px; top: 0; height: 46px; display: flex; align-items: center; font-size: 12px; color: #fff; }
+.line { position: absolute; z-index: 3; left: 48px; right: 150px; top: 10px; font-size: 14px; line-height: 1.5; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+.line b { font-weight: 500; color: #fff; } .line em { font-style: normal; margin: 0 8px; color: rgba(255,255,255,.55); } .line .a { color: rgba(255,255,255,.5); }
+.dots { position: absolute; z-index: 3; right: 112px; top: 0; height: 46px; display: flex; align-items: center; font-size: 18px; color: rgba(255,255,255,.8); }
+.bar { position: absolute; z-index: 3; right: 20px; top: 20px; width: 78px; height: 6px; background: rgba(255,255,255,.22); } .bar > i { background: #fff; }
+</style></head><body>
+<div id="stage"><div class="enter out" id="card">
+  <div class="glass card">
+    <div class="pi"><span data-f="playicon">▶</span></div>
+    <div class="line mqbox"><span class="mq" id="mqw"><b data-f="title"></b><em>•</em><span class="a" data-f="artist"></span></span></div>
+    <div class="dots">⋮</div>
+    <div class="bar"><i data-f="bar"></i></div>
+  </div>
+</div></div>
+<script src="glass.js"></script><script>Glass.run({ root: '#card', onSong() { requestAnimationFrame(() => Glass.marquee(document.getElementById('mqw'))); } });</script></body></html>

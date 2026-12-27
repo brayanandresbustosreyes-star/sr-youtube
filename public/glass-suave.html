@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="glass.css"><title>Píldora suave</title>
+<style>
+/* Tamaño recomendado en OBS: 420 x 84 */
+#stage { width: 420px; height: 84px; }
+.card { left: 10px; top: 14px; width: 400px; height: 56px; border-radius: 28px; }
+.card .shade { background: rgba(255,255,255,.14); }
+.cover { position: absolute; z-index: 3; left: 8px; top: 8px; width: 40px; height: 40px; border-radius: 12px; object-fit: cover; box-shadow: 0 3px 10px rgba(0,0,0,.35); background: var(--tintm); }
+.line { position: absolute; z-index: 3; left: 62px; right: 24px; top: 14px; font-size: 15px; line-height: 1.4; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.45); }
+.line b { font-weight: 600; } .line em { font-style: normal; margin: 0 8px; opacity: .7; } .line .a { font-weight: 400; opacity: .85; }
+.bar { position: absolute; z-index: 3; left: 62px; right: 26px; bottom: 7px; height: 3px; background: rgba(255,255,255,.2); }
+</style></head><body>
+<div id="stage"><div class="enter out" id="card">
+  <div class="glass card"><div class="bg"></div><div class="shade"></div>
+    <img class="cover" data-f="cover" alt="">
+    <div class="line mqbox"><span class="mq" id="mqw"><b data-f="title"></b><em>·</em><span class="a" data-f="artist"></span></span></div>
+    <div class="bar"><i data-f="bar"></i></div>
+  </div>
+</div></div>
+<script src="glass.js"></script><script>Glass.run({ root: '#card', onSong() { requestAnimationFrame(() => Glass.marquee(document.getElementById('mqw'))); } });</script></body></html>

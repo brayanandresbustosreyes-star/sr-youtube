@@ -1,0 +1,37 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Cyberpunk · Pase de acceso</title>
+<link rel="stylesheet" href="base.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Share+Tech+Mono&display=swap');
+/* Tamaño recomendado en OBS: 540 x 230 */
+#stage { width: 540px; height: 230px; font-family: 'Chakra Petch', 'Segoe UI', sans-serif; }
+.card { position: absolute; left: 18px; top: 18px; width: 504px; height: 188px; background: linear-gradient(135deg, #111a3a, #07070f 70%); border: 1px solid #2c3d85; clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); }
+.card::before { content: "NC"; position: absolute; right: 18px; bottom: -20px; font-size: 120px; font-weight: 700; color: rgba(255,255,255,.035); }
+.strip { height: 30px; background: #fcee0a; color: #0b0b10; font-weight: 700; font-size: 12px; letter-spacing: 3px; display: flex; align-items: center; padding: 0 16px; clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); }
+.photo { position: absolute; left: 18px; top: 46px; width: 104px; height: 104px; border: 2px solid #fcee0a; background: #222; }
+.photo img { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.1); }
+.holo { position: absolute; left: 82px; top: 112px; width: 38px; height: 38px; border-radius: 50%; background: conic-gradient(#ff2a6d, #fcee0a, #00f0ff, #b46bff, #ff2a6d); opacity: .85; border: 2px solid #0b0b10; animation: spin 6s linear infinite; }
+.f { position: absolute; left: 138px; right: 28px; }
+.lb { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 3px; color: #6f7ab5; line-height: 1.2; }
+.f1 { top: 40px; } .f2 { top: 90px; }
+.title { font-size: 27px; font-weight: 700; color: #fff; line-height: 1.3; padding: 2px 6px; margin: -2px -6px; }
+.artist { font-size: 17px; font-weight: 600; color: #00f0ff; line-height: 1.4; }
+.row { position: absolute; left: 138px; right: 28px; top: 128px; display: flex; align-items: center; gap: 12px; }
+.row .id { font-family: 'Share Tech Mono', monospace; font-size: 13px; color: #fcee0a; letter-spacing: 1px; white-space: nowrap; }
+.bar { flex: 1; height: 8px; background: #1b2350; } .bar i { display: block; height: 100%; width: 0; background: #00f0ff; box-shadow: 0 0 8px rgba(0,240,255,.8); transition: width 1s linear; }
+.row .t { font-family: 'Share Tech Mono', monospace; font-size: 12px; color: #8c96c8; white-space: nowrap; }
+.code { position: absolute; right: 28px; bottom: 10px; width: 120px; height: 18px; background: repeating-linear-gradient(90deg, #e8ecff 0 2px, transparent 2px 4px, #e8ecff 4px 5px, transparent 5px 8px, #e8ecff 8px 11px, transparent 11px 12px); opacity: .9; }
+.vl { position: absolute; left: 138px; bottom: 14px; font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 3px; color: #6f7ab5; }
+</style></head><body>
+<div id="stage"><div class="enter out" id="card"><div class="card">
+  <div class="strip">PASE DE ACCESO // MÚSICA</div>
+  <div class="photo"><img data-f="cover" alt=""></div><div class="holo"></div>
+  <div class="f f1"><div class="lb">NOMBRE</div><div class="title mqbox"><span class="mq" data-f="title"></span></div></div>
+  <div class="f f2"><div class="lb">AUTOR</div><div class="artist mqbox"><span class="mq" data-f="artist"></span></div></div>
+  <div class="row"><span class="id" id="uid">NC-000000</span><div class="bar"><i data-f="bar"></i></div><span class="t"><span data-f="cur">0:00</span>/<span data-f="dur">0:00</span></span></div>
+  <div class="vl">VALIDEZ</div><div class="code"></div>
+</div></div></div>
+<script src="glass.js"></script>
+<script>
+const hash = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(16).toUpperCase().padStart(6, '0').slice(0, 6); };
+Glass.run({ root: '#card', onSong(c) { document.getElementById('uid').textContent = 'NC-' + hash(c.id || c.title || ''); } });
+</script></body></html>

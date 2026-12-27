@@ -1,0 +1,20 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="glass.css"><title>Afterglow</title>
+<style>
+/* Tamaño recomendado en OBS: 520 x 84 */
+#stage { width: 520px; height: 84px; }
+.card { left: 10px; top: 12px; width: 500px; height: 58px; border-radius: 14px; background: var(--tintd); border: 2px solid var(--accent); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.eqi { position: absolute; z-index: 3; left: 20px; top: 15px; height: 24px; display: flex; align-items: flex-end; gap: 4px; }
+.eqi i { display: block; width: 5px; height: 100%; border-radius: 2px; background: var(--accent); transform-origin: bottom; animation: eq .9s ease-in-out infinite; }
+.eqi i:nth-child(2) { animation-delay: -.3s; } .eqi i:nth-child(3) { animation-delay: -.6s; } .eqi i:nth-child(4) { animation-delay: -.15s; }
+.line { position: absolute; z-index: 3; left: 64px; right: 22px; top: 16px; font-size: 15px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; line-height: 1.5; }
+.line b { color: #fff; } .line em { font-style: normal; color: var(--accent); margin: 0 10px; } .line .a { color: var(--accent); }
+.bar { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 4px; border-radius: 0; background: rgba(255,255,255,.08); } .bar > i { border-radius: 0; }
+</style></head><body>
+<div id="stage"><div class="enter out" id="card">
+  <div class="glass card">
+    <div class="eqi"><i></i><i></i><i></i><i></i></div>
+    <div class="line mqbox"><span class="mq" id="mqw"><b data-f="title"></b><em>✦</em><span class="a" data-f="artist"></span></span></div>
+    <div class="bar"><i data-f="bar"></i></div>
+  </div>
+</div></div>
+<script src="glass.js"></script><script>Glass.run({ root: '#card', onSong() { requestAnimationFrame(() => Glass.marquee(document.getElementById('mqw'))); } });</script></body></html>

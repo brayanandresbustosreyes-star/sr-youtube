@@ -1,0 +1,26 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="glass.css"><title>Banner</title>
+<style>
+/* Tamaño recomendado en OBS: 470 x 340 */
+#stage { width: 470px; height: 340px; }
+.card { left: 12px; top: 12px; width: 446px; height: 316px; border-radius: 32px; }
+.card .in { height: 100%; display: flex; flex-direction: column; }
+.hero { flex: none; width: 100%; height: 142px; object-fit: cover; object-position: center 30%; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); background: var(--tintm); }
+.pb { position: absolute; z-index: 3; right: 20px; top: 94px; width: 42px; height: 42px; border-radius: 12px; border: 2px solid rgba(255,255,255,.75); background: rgba(0,0,0,.28); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.title { margin-top: 6px; padding: 0 24px; text-align: center; font-family: var(--f2); font-size: 30px; font-weight: 700; color: var(--accent); line-height: 1.4; text-shadow: 0 2px 10px rgba(0,0,0,.45); }
+.artist { padding: 0 24px; text-align: center; font-family: var(--f2); font-size: 20px; font-weight: 700; color: var(--soft); line-height: 1.4; }
+.times { margin: 12px 28px 0; font-size: 14px; font-weight: 700; color: var(--accent); }
+.bar { margin: 6px 28px 0; height: 10px; border-radius: 6px; background: rgba(0,0,0,.35); } .bar > i { border-radius: 6px; }
+</style></head><body>
+<div id="stage"><div class="enter out" id="card">
+  <div class="glass card"><div class="bg"></div><div class="shade"></div>
+    <div class="in">
+      <img class="hero" data-f="cover" alt="">
+      <div class="pb"><span data-f="playicon">▶</span></div>
+      <div class="title mqbox"><span class="mq" data-f="title"></span></div>
+      <div class="artist mqbox"><span class="mq" data-f="artist"></span></div>
+      <div class="times"><span data-f="cur">0:00</span><span data-f="dur" style="float:right">0:00</span></div>
+      <div class="bar"><i data-f="bar"></i></div>
+    </div>
+  </div>
+</div></div>
+<script src="glass.js"></script><script>Glass.run({ root: '#card' });</script></body></html>

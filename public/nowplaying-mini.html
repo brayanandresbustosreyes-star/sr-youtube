@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sonando ahora · Mini</title>
+<link rel="stylesheet" href="rhythm.css">
+<style>
+/* Tamaño recomendado en OBS: 620 x 140 */
+#stage { width: 620px; height: 140px; }
+.bob { position: absolute; left: 64px; top: 18px; width: 536px; animation: bob 1s ease-in-out infinite; }
+.card { height: 104px; border-radius: 50px; padding: 2px 84px 24px 66px; display: flex; flex-direction: column; justify-content: center;
+  transition: transform .7s cubic-bezier(.34,1.56,.64,1), opacity .4s; }
+.card.out { transform: translateX(-130%) rotate(-4deg); opacity: 0; }
+.panel::before { border-radius: 46px; }
+.cover { position: absolute; left: -50px; top: 50%; width: 100px; height: 100px; margin-top: -50px; z-index: 3; }
+.cover img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 5px solid #fff;
+  box-shadow: 0 0 0 4px var(--ink), 4px 4px 0 4px var(--ink); background: var(--c2); animation: spin 14s linear infinite; }
+.badge { right: -8px; bottom: -6px; width: 30px; height: 30px; border-width: 3px; font-size: 11px; }
+.title { position: relative; z-index: 2; font-size: 22px; font-weight: 700; color: var(--text); line-height: 1.2; }
+.by { position: relative; z-index: 2; font-size: 18px; font-weight: 600; color: var(--c4); line-height: 1.25; }
+.time { position: absolute; z-index: 2; right: 26px; top: 14px; font-size: 15px; font-weight: 700; color: var(--text); }
+.strip { position: absolute; z-index: 2; left: 66px; right: 30px; bottom: 12px; height: 9px; border: 2px solid var(--ink); border-radius: 6px; background: rgba(28,18,69,.55); overflow: hidden; }
+.by .pill { font-size: 11px; padding: 0 8px; }
+.strip .fill { background-size: 18px 18px, auto; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bob">
+    <div class="panel card out" id="card">
+      <div class="cover"><img id="cover" alt=""><div class="badge" id="badge">▶</div></div>
+      <div class="title shadowed mqbox"><span id="title" class="mq"></span></div>
+      <div class="by shadowed mqbox" id="by"></div>
+      <div class="time shadowed" id="t1">0:00</div>
+      <div class="strip"><div class="fill" id="fill"></div></div>
+    </div>
+  </div>
+</div>
+<script src="rhythm.js"></script>
+<script>
+const $ = id => document.getElementById(id), card = $('card');
+let currentId = null, duration = 0;
+Rhythm.start({
+  state(m) {
+    document.body.classList.toggle('paused', !!m.paused);
+    $('badge').textContent = m.paused ? '❚❚' : '▶';
+    const c = m.current;
+    if (!c) { card.classList.add('out'); currentId = null; return; }
+    if (c.id !== currentId) {
+      currentId = c.id; duration = c.duration || 0;
+      $('cover').src = c.thumb || ''; $('title').textContent = c.title || '';
+      Rhythm.byLine($('by'), c);
+      const f = $('fill'); f.style.transition = 'none'; f.style.width = '0%'; void f.offsetWidth; f.style.transition = '';
+      $('t1').textContent = '0:00';
+      requestAnimationFrame(() => Rhythm.marquee($('title')));
+      card.classList.remove('out');
+    }
+  },
+  progress(m) {
+    if (m.id !== currentId || !m.d) return;
+    $('fill').style.width = Math.min(100, m.t / m.d * 100) + '%';
+    $('t1').textContent = Rhythm.fmt(m.t) + ' / ' + Rhythm.fmt(m.d);
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Local runtime state & Twitch OAuth tokens
+config.json
+queue.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor files
+.DS_Store
+Thumbs.db

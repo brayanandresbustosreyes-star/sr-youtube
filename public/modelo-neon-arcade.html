@@ -1,0 +1,31 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Neón arcade</title>
+<link rel="stylesheet" href="base.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap');
+/* Tamaño recomendado en OBS: 500 x 210 */
+#stage { width: 500px; height: 210px; font-family: 'Pixelify Sans', 'Courier New', monospace; }
+.card { position: absolute; left: 22px; top: 26px; width: 456px; height: 158px; border-radius: 20px; border: 3px solid #ff2bd6; background: #08050d; overflow: hidden;
+  box-shadow: 0 0 8px #ff2bd6, 0 0 26px rgba(255,43,214,.65), inset 0 0 22px rgba(255,43,214,.4); }
+.card::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 1px, transparent 1px 3px); }
+.cover { position: absolute; left: 18px; top: 26px; width: 106px; height: 106px; border-radius: 6px; border: 3px solid #ff2bd6; object-fit: cover; box-shadow: 0 0 10px rgba(255,43,214,.8); filter: saturate(.75) brightness(.9); background: #1a0f22; }
+.now { position: absolute; right: 16px; top: 14px; border: 2px solid #19e6ff; border-radius: 9px; padding: 3px 10px; color: #19e6ff; font-size: 13px; font-weight: 700; letter-spacing: 1px; text-shadow: 0 0 6px #19e6ff; box-shadow: 0 0 8px rgba(25,230,255,.6), inset 0 0 8px rgba(25,230,255,.3); }
+.now i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #19e6ff; margin-right: 7px; animation: blink 1.2s infinite; }
+.txt { position: absolute; left: 142px; right: 20px; top: 46px; }
+.txt .mqbox { padding: 4px 8px; margin: -4px -8px; }
+.artist { font-size: 24px; font-weight: 700; color: #39ff14; text-shadow: 0 0 8px rgba(57,255,20,.7); line-height: 1.2; }
+.title { font-size: 26px; font-weight: 700; color: #ff2bd6; text-shadow: 0 0 8px rgba(255,43,214,.85); line-height: 1.2; }
+.bar { position: absolute; left: 142px; right: 20px; top: 122px; height: 7px; border: 1px solid #19e6ff; background: rgba(25,230,255,.12); box-shadow: 0 0 6px rgba(25,230,255,.5); }
+.bar i { display: block; height: 100%; width: 0; background: #19e6ff; box-shadow: 0 0 8px #19e6ff; transition: width 1s linear; }
+.times { position: absolute; left: 142px; right: 20px; top: 133px; display: flex; justify-content: space-between; color: #19e6ff; font-size: 15px; font-weight: 700; text-shadow: 0 0 6px rgba(25,230,255,.8); }
+</style></head><body>
+<div id="stage"><div class="enter out" id="card"><div class="card">
+  <img class="cover" data-f="cover" alt="">
+  <div class="now"><i></i><span data-f="playicon-text">NOW PLAYING</span></div>
+  <div class="txt">
+    <div class="artist mqbox"><span class="mq" data-f="artist"></span></div>
+    <div class="title mqbox"><span class="mq" data-f="title"></span></div>
+  </div>
+  <div class="bar"><i data-f="bar"></i></div>
+  <div class="times"><span data-f="cur">0:00</span><span data-f="dur">0:00</span></div>
+</div></div></div>
+<script src="glass.js"></script><script>Glass.run({ root: '#card' });</script></body></html>

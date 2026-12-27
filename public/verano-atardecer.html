@@ -1,0 +1,35 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Verano · Atardecer</title>
+<link rel="stylesheet" href="base.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@500;600&display=swap');
+/* Tamaño recomendado en OBS: 580 x 230 */
+#stage { width: 580px; height: 230px; font-family: 'Poppins', 'Segoe UI', sans-serif; }
+.card { position: absolute; left: 16px; top: 16px; width: 548px; height: 190px; border-radius: 28px; overflow: hidden; box-shadow: 0 14px 30px rgba(60,20,90,.45);
+  background: linear-gradient(180deg, #ffb347 0%, #ff7e5f 42%, #c2478a 70%, #5b3a8c 100%); }
+.sun { position: absolute; right: 70px; top: 82px; width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle, #fff7c2 0 55%, #ffd36e 100%); box-shadow: 0 0 40px 14px rgba(255,214,110,.55); }
+.sea { position: absolute; left: 0; right: 0; bottom: 0; height: 54px; background: linear-gradient(180deg, #4a2f78, #2a1650); }
+.sea::before { content: ""; position: absolute; right: 78px; top: 4px; width: 80px; height: 40px; background: repeating-linear-gradient(0deg, rgba(255,236,160,.8) 0 3px, transparent 3px 9px); clip-path: polygon(15% 0, 85% 0, 100% 100%, 0 100%); opacity: .85; }
+.palm { position: absolute; bottom: 30px; width: 110px; height: 150px; }
+.palm.l { left: -8px; } .palm.r { right: -14px; transform: scaleX(-1); }
+.cv { position: absolute; left: 30px; top: 30px; width: 98px; height: 98px; border-radius: 50%; border: 5px solid #fff4d6; object-fit: cover; box-shadow: 0 6px 18px rgba(80,20,60,.4); background: #c2478a; }
+.txt { position: absolute; left: 150px; right: 40px; top: 26px; }
+.txt .mqbox { padding: 4px 6px; margin: -4px -6px; }
+.title { font-family: 'Pacifico', cursive; font-size: 36px; color: #fff; text-shadow: 0 2px 10px rgba(120,30,70,.55); line-height: 1.35; }
+.artist { font-size: 17px; font-weight: 600; color: #fff1cf; line-height: 1.5; }
+.bar { position: absolute; left: 150px; right: 40px; top: 112px; height: 6px; border-radius: 4px; background: rgba(255,255,255,.3); }
+.bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: #fff7d0; box-shadow: 0 0 10px rgba(255,240,170,.9); transition: width 1s linear; }
+.times { position: absolute; left: 150px; right: 40px; top: 124px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: #fff1cf; }
+</style></head><body>
+<div id="stage"><div class="enter out" id="card"><div class="card">
+  <div class="sun"></div><div class="sea"></div>
+  <svg class="palm l" viewBox="0 0 120 160"><g fill="#241046" stroke="#241046"><path d="M62 160 C60 120 68 92 58 58" fill="none" stroke-width="5"/><path d="M58 58 C40 38 18 40 4 60 C26 52 44 54 58 58Z"/><path d="M58 58 C48 32 28 22 8 28 C28 36 42 44 58 58Z"/><path d="M58 58 C70 30 92 22 112 32 C90 38 74 46 58 58Z"/><path d="M58 58 C78 44 100 48 116 64 C94 58 76 58 58 58Z"/><path d="M58 58 C50 70 38 82 22 84 C36 74 46 66 58 58Z"/></g></svg>
+  <svg class="palm r" viewBox="0 0 120 160"><g fill="#241046" stroke="#241046"><path d="M62 160 C60 120 68 92 58 58" fill="none" stroke-width="5"/><path d="M58 58 C40 38 18 40 4 60 C26 52 44 54 58 58Z"/><path d="M58 58 C48 32 28 22 8 28 C28 36 42 44 58 58Z"/><path d="M58 58 C70 30 92 22 112 32 C90 38 74 46 58 58Z"/><path d="M58 58 C78 44 100 48 116 64 C94 58 76 58 58 58Z"/></g></svg>
+  <img class="cv" data-f="cover" alt="">
+  <div class="txt">
+    <div class="title mqbox"><span class="mq" data-f="title"></span></div>
+    <div class="artist mqbox"><span class="mq" data-f="artist"></span></div>
+  </div>
+  <div class="bar"><i data-f="bar"></i></div>
+  <div class="times"><span data-f="cur">0:00</span><span data-f="dur">0:00</span></div>
+</div></div></div>
+<script src="glass.js"></script><script>Glass.run({ root: '#card' });</script></body></html>

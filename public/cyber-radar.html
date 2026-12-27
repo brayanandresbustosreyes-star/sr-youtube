@@ -1,0 +1,36 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Cyberpunk · Radar</title>
+<link rel="stylesheet" href="base.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap');
+/* Tamaño recomendado en OBS: 380 x 460 */
+#stage { width: 380px; height: 460px; font-family: 'Rajdhani', sans-serif; }
+.radar { position: absolute; left: 30px; top: 14px; width: 320px; height: 320px; }
+.disc { position: absolute; inset: 14px; border-radius: 50%; border: 1px solid rgba(0,240,255,.5); background-color: rgba(0,18,26,.82); overflow: hidden;
+  background-image: repeating-radial-gradient(circle at center, transparent 0 34px, rgba(0,240,255,.2) 35px 36px), linear-gradient(rgba(0,240,255,.16) 1px, transparent 1px), linear-gradient(90deg, rgba(0,240,255,.16) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 1px, 1px 100%; background-position: center, center, center; background-repeat: no-repeat; }
+.sweep { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(0,240,255,0) 0deg 270deg, rgba(0,240,255,.5) 360deg); animation: spin 4s linear infinite; }
+.radar svg { position: absolute; inset: 0; transform: rotate(-90deg); overflow: visible; }
+.radar circle { fill: none; }
+.tk { stroke: rgba(0,240,255,.45); stroke-width: 6; stroke-dasharray: 1.5 8.1; }
+.val { stroke: #00f0ff; stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 1s linear; filter: drop-shadow(0 0 6px #00f0ff); }
+.cv { position: absolute; left: 50%; top: 50%; width: 176px; height: 176px; margin: -88px 0 0 -88px; border-radius: 50%; overflow: hidden; border: 3px solid #00f0ff; box-shadow: 0 0 18px rgba(0,240,255,.6); }
+.cv img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.9) contrast(1.05); background: #022; }
+.blip { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #fcee0a; box-shadow: 0 0 8px #fcee0a; animation: blink 2s infinite; }
+.meta { position: absolute; left: 14px; right: 14px; top: 346px; text-align: center; }
+.title { font-size: 28px; font-weight: 700; color: #fff; line-height: 1.25; text-shadow: 0 0 10px rgba(0,240,255,.6); padding: 3px 8px; margin: -3px -8px; }
+.artist { font-family: 'Share Tech Mono', monospace; font-size: 15px; letter-spacing: 3px; text-transform: uppercase; color: #00f0ff; line-height: 1.6; }
+.time { display: inline-block; margin-top: 8px; border: 1px solid rgba(0,240,255,.6); padding: 2px 16px; font-family: 'Share Tech Mono', monospace; font-size: 15px; color: #fcee0a; }
+</style></head><body>
+<div id="stage"><div class="enter out" id="card">
+  <div class="radar">
+    <div class="disc"><div class="sweep"></div><i class="blip" style="left:62px;top:70px"></i><i class="blip" style="left:228px;top:150px;animation-delay:-.7s"></i><i class="blip" style="left:120px;top:236px;animation-delay:-1.3s"></i></div>
+    <svg viewBox="0 0 320 320"><circle class="tk" cx="160" cy="160" r="156"/><circle class="val" data-f="ring" cx="160" cy="160" r="150"/></svg>
+    <div class="cv"><img data-f="cover" alt=""></div>
+  </div>
+  <div class="meta">
+    <div class="title mqbox"><span class="mq" data-f="title"></span></div>
+    <div class="artist mqbox"><span class="mq" data-f="artist"></span></div>
+    <div class="time"><span data-f="cur">0:00</span> / <span data-f="dur">0:00</span></div>
+  </div>
+</div></div>
+<script src="glass.js"></script><script>Glass.run({ root: '#card' });</script></body></html>

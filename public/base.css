@@ -1,0 +1,15 @@
+/* Base mínima para los modelos con tipografía propia */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: transparent; overflow: hidden; }
+#stage { position: relative; }
+.enter { position: absolute; inset: 0; transition: transform .6s cubic-bezier(.22,1,.36,1), opacity .45s; }
+.enter.out { opacity: 0; transform: translateY(18px) scale(.97); }
+.mqbox { overflow: hidden; white-space: nowrap; }
+.mq { display: inline-block; }
+.mq.scroll { animation: marquee 9s ease-in-out infinite alternate; }
+@keyframes marquee { 0%,15% { transform: translateX(0); } 85%,100% { transform: translateX(var(--shift)); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+.cut:empty, [data-f="req"]:empty { display: none; }
+body.paused *, body.paused *::before, body.paused *::after { animation-play-state: paused !important; }
+body.paused .enter { filter: saturate(.55) brightness(.9); }

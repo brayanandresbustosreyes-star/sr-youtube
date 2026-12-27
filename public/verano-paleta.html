@@ -1,0 +1,36 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Verano · Paleta helada</title>
+<link rel="stylesheet" href="base.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap');
+/* Tamaño recomendado en OBS: 600 x 210 */
+#stage { width: 600px; height: 210px; font-family: 'Fredoka', 'Trebuchet MS', sans-serif; }
+.stick { position: absolute; right: 18px; top: 74px; width: 120px; height: 52px; border-radius: 10px 26px 26px 10px; background: linear-gradient(180deg, #f0cf94, #dcb06a); box-shadow: inset 0 -3px 0 rgba(120,80,30,.25), 0 4px 10px rgba(0,0,0,.25); }
+.body { position: absolute; left: 14px; top: 28px; width: 456px; height: 146px; border-radius: 78px 30px 30px 78px; overflow: hidden;
+  background: linear-gradient(180deg, #ff6b9d 0%, #ff8e72 55%, #ffb347 100%); box-shadow: 0 10px 24px rgba(160,40,80,.35);
+  -webkit-mask: radial-gradient(circle 24px at 62% 0, transparent 98%, #000 100%); mask: radial-gradient(circle 24px at 62% 0, transparent 98%, #000 100%); }
+.body::before { content: ""; position: absolute; left: 20px; right: 20px; top: 12px; height: 22px; border-radius: 20px; background: rgba(255,255,255,.3); }
+.body::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle at 20% 78%, #fff 3px, transparent 3.5px), radial-gradient(circle at 44% 88%, #ffe66d 3px, transparent 3.5px), radial-gradient(circle at 70% 82%, #6be5ff 3px, transparent 3.5px), radial-gradient(circle at 90% 70%, #fff 3px, transparent 3.5px), radial-gradient(circle at 56% 74%, #b9f27c 3px, transparent 3.5px); }
+.cv { position: absolute; left: 40px; top: 52px; width: 92px; height: 92px; border-radius: 50%; border: 5px solid #fff; object-fit: cover; box-shadow: 0 5px 14px rgba(120,20,60,.35); background: #ff8e72; z-index: 2; }
+.txt { position: absolute; z-index: 2; left: 152px; right: 148px; top: 58px; }
+.txt .mqbox { padding: 4px 6px; margin: -4px -6px; }
+.title { font-size: 33px; font-weight: 700; color: #fff; text-shadow: 0 2px 0 rgba(160,40,70,.45); line-height: 1.2; }
+.artist { font-size: 19px; font-weight: 500; color: #fff3d9; line-height: 1.3; }
+.bar { position: absolute; z-index: 2; left: 152px; right: 148px; top: 130px; height: 12px; border-radius: 8px; background: rgba(255,255,255,.35); }
+.bar i { display: block; height: 100%; width: 0; border-radius: 8px; background: #fff; transition: width 1s linear; }
+.times { position: absolute; z-index: 2; left: 152px; right: 148px; top: 146px; display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; color: #fff; text-shadow: 0 1px 0 rgba(160,40,70,.4); }
+.drip { position: absolute; z-index: 1; left: 300px; top: 170px; width: 14px; height: 22px; border-radius: 0 0 14px 14px; background: #ffb347; animation: drip 3s ease-in infinite; }
+@keyframes drip { 0% { transform: scaleY(.2); opacity: 1; } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: translateY(18px) scaleY(1); opacity: 0; } }
+</style></head><body>
+<div id="stage"><div class="enter out" id="card">
+  <div class="stick"></div><div class="drip"></div>
+  <div class="body"></div>
+  <img class="cv" data-f="cover" alt="">
+  <div class="txt">
+    <div class="title mqbox"><span class="mq" data-f="title"></span></div>
+    <div class="artist mqbox"><span class="mq" data-f="artist"></span></div>
+  </div>
+  <div class="bar"><i data-f="bar"></i></div>
+  <div class="times"><span data-f="cur">0:00</span><span data-f="dur">0:00</span></div>
+</div></div>
+<script src="glass.js"></script><script>Glass.run({ root: '#card' });</script></body></html>

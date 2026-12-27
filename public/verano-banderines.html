@@ -1,0 +1,32 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Verano · Banderines</title>
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="cartoon.css">
+<style>
+/* Tamaño recomendado en OBS: 660 x 270 */
+#stage { width: 660px; height: 270px; }
+.str { position: absolute; left: 0; top: 0; width: 660px; height: 90px; overflow: visible; }
+.flag { position: absolute; width: 34px; height: 44px; clip-path: polygon(0 0, 100% 0, 50% 100%); opacity: .3; transition: opacity .35s; filter: drop-shadow(0 3px 2px rgba(0,0,0,.3)); }
+.flag.on { opacity: 1; }
+.ring { left: 14px; top: 92px; --rs: 150px; }
+.pf { display: none; }
+</style></head><body>
+<div id="stage"><div class="enter out" id="card">
+  <svg class="str" viewBox="0 0 660 90"><path d="M6 14 Q330 84 654 14" fill="none" stroke="#5a3a1c" stroke-width="4" stroke-linecap="round"/></svg>
+  <div id="flags"></div>
+  <div class="ring"><img data-f="cover" alt=""></div>
+  <div class="s shp-plank c-red" style="left:172px;top:96px;width:470px;height:82px;--pad:6px 34px;font-size:35px"><div class="o"></div><div class="f"></div><div class="t"><div class="mqbox"><span class="mq" data-f="title"></span></div></div></div>
+  <div class="s shp-pill c-yellow" style="left:196px;top:186px;width:300px;height:56px;--pad:4px 20px;font-size:24px;animation-delay:-1.5s"><div class="o"></div><div class="f"></div><div class="t"><div class="mqbox"><span class="mq" data-f="artist"></span></div></div></div>
+  <div class="s shp-fish c-teal" style="left:500px;top:182px;width:142px;height:64px;--pad:4px 28px 4px 36px;font-size:19px;animation-delay:-2.8s"><div class="o"></div><div class="f"></div><div class="t"><span><span data-f="cur">0:00</span>/<span data-f="dur">0:00</span></span></div></div>
+</div></div>
+<script src="glass.js"></script>
+<script>
+const COLORS = ['#ff4fa8', '#ffcf3a', '#3fd0a0', '#ff8a3d', '#4aa8d8', '#b56bff', '#e63946'];
+const N = 16, flags = [], box = document.getElementById('flags');
+for (let i = 0; i < N; i++) {
+  const t = (i + 0.5) / N, x = (1 - t) * (1 - t) * 6 + 2 * (1 - t) * t * 330 + t * t * 654, y = (1 - t) * (1 - t) * 14 + 2 * (1 - t) * t * 84 + t * t * 14;
+  const dx = 2 * (1 - t) * (330 - 6) + 2 * t * (654 - 330), dy = 2 * (1 - t) * (84 - 14) + 2 * t * (14 - 84), ang = Math.atan2(dy, dx) * 180 / Math.PI;
+  const f = document.createElement('i'); f.className = 'flag'; f.style.left = (x - 17) + 'px'; f.style.top = (y + 2) + 'px'; f.style.background = COLORS[i % COLORS.length];
+  f.style.transform = 'rotate(' + ang + 'deg)'; f.style.transformOrigin = '50% 0'; box.appendChild(f); flags.push(f);
+}
+let last = -1; const paint = n => { if (n === last) return; last = n; flags.forEach((f, i) => f.classList.toggle('on', i < n)); };
+Glass.run({ root: '#card', onSong() { last = -1; paint(0); }, onProgress(t, d) { paint(Math.round(t / d * N)); } });
+</script></body></html>

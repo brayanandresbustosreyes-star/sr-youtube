@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sonando ahora · Globo</title>
+<link rel="stylesheet" href="rhythm.css">
+<style>
+/* Tamaño recomendado en OBS: 660 x 220 */
+#stage { width: 660px; height: 220px; }
+#fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.wrap { position: absolute; inset: 0; transition: transform .7s cubic-bezier(.34,1.56,.64,1), opacity .4s; }
+.wrap.out { transform: translateX(-60px) scale(.6); opacity: 0; transform-origin: 20% 60%; }
+.cover { position: absolute; left: 18px; top: 50px; width: 132px; height: 132px; }
+.cover img { position: relative; z-index: 2; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 6px solid #fff;
+  box-shadow: 0 0 0 4px var(--ink), 5px 5px 0 4px var(--ink); background: var(--c2); animation: spin 16s linear infinite; }
+.ring { position: absolute; z-index: 1; inset: -13px; border-radius: 50%; border: 4px dashed var(--c4); animation: spin 14s linear infinite reverse; }
+.badge { right: -6px; bottom: -4px; z-index: 4; }
+.bubble { position: absolute; left: 182px; top: 34px; width: 450px; padding: 16px 26px 16px 26px; background: #fff; border: 5px solid var(--ink);
+  border-radius: 36px; box-shadow: 7px 7px 0 var(--ink); animation: bob 1s ease-in-out infinite; }
+.bubble::before { content: ""; position: absolute; left: -33px; top: 62px; border: 18px solid transparent; border-left: 0; border-right: 30px solid var(--ink); }
+.bubble::after { content: ""; position: absolute; left: -22px; top: 67px; border: 13px solid transparent; border-left: 0; border-right: 22px solid #fff; }
+.kicker { font-size: 13px; font-weight: 700; letter-spacing: 2px; color: var(--c1); }
+.title { font-size: 29px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+.by { font-size: 22px; font-weight: 700; color: var(--c2); line-height: 1.25; }
+.by .pill { background: var(--c1); color: #fff; font-size: 12px; padding: 1px 9px; vertical-align: 3px; }
+.dots { display: flex; gap: 6px; margin-top: 10px; }
+.dots i { flex: 1; height: 12px; border-radius: 6px; background: #e8e1ff; border: 2px solid var(--ink); }
+.dots i.on { background: var(--c1); }
+.dots i.on:nth-child(3n) { background: var(--c3); } .dots i.on:nth-child(3n+1) { background: var(--c2); }
+.time { position: absolute; right: 28px; top: 12px; font-size: 15px; font-weight: 700; color: var(--ink); }
+.burst { left: 420px; top: 6px; z-index: 6; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="fx"></div>
+  <div class="wrap out" id="wrap">
+    <div class="cover"><div class="ring"></div><img id="cover" alt=""><div class="badge" id="badge">▶</div></div>
+    <div class="bubble">
+      <div class="kicker" id="tag">♪ NOW PLAYING</div>
+      <div class="title mqbox"><span id="title" class="mq"></span></div>
+      <div class="by mqbox" id="by"></div>
+      <div class="dots" id="dots"></div>
+      <div class="time" id="time">0:00</div>
+    </div>
+    <div class="burst shadowed" id="burst"></div>
+  </div>
+</div>
+<script src="rhythm.js"></script>
+<script>
+const $ = id => document.getElementById(id), wrap = $('wrap');
+const N = 24, dots = [];
+for (let i = 0; i < N; i++) { const d = document.createElement('i'); $('dots').appendChild(d); dots.push(d); }
+let currentId = null, lastOn = -1, visible = false, paused = false;
+function setDots(p) { const on = Math.round(p / 100 * N); if (on === lastOn) return; lastOn = on; dots.forEach((d, i) => d.classList.toggle('on', i < on)); }
+Rhythm.start({
+  state(m) {
+    paused = !!m.paused; document.body.classList.toggle('paused', paused);
+    $('badge').textContent = paused ? '❚❚' : '▶'; $('tag').textContent = paused ? '⏸ PAUSA' : '♪ NOW PLAYING';
+    const c = m.current;
+    if (!c) { wrap.classList.add('out'); visible = false; currentId = null; return; }
+    if (c.id !== currentId) {
+      currentId = c.id; $('cover').src = c.thumb || ''; $('title').textContent = c.title || '';
+      Rhythm.byLine($('by'), c); lastOn = -1; setDots(0); $('time').textContent = '0:00';
+      requestAnimationFrame(() => Rhythm.marquee($('title')));
+      wrap.classList.remove('out'); visible = true; Rhythm.burst($('burst'));
+    }
+  },
+  progress(m) { if (m.id !== currentId || !m.d) return; setDots(m.t / m.d * 100); $('time').textContent = Rhythm.fmt(m.t) + ' / ' + Rhythm.fmt(m.d); }
+});
+Rhythm.floaty($('fx'), { x: [20, 620], y: [20, 60], active: () => visible && !paused });
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cola · Rhythm</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap');
+/* Personaliza por URL: ?theme=neon  ?max=5  ?c1=ff4fa3&c2=7a4bff&c4=ffd84a */
+:root { --ink:#1c1245; --c1:#ff4fa3; --c2:#7a4bff; --c3:#3de0ff; --c4:#ffd84a; --text:#fff;
+  --font:'Fredoka','Trebuchet MS','Arial Rounded MT Bold',Arial,sans-serif; }
+body[data-theme="neon"]  { --c1:#00c8ff; --c2:#7a4bff; --c3:#ff4fa3; --c4:#b6ff4a; }
+body[data-theme="sunny"] { --c1:#ffb02e; --c2:#ff5c7a; --c3:#fff27a; --c4:#3de0ff; }
+body[data-theme="mint"]  { --c1:#37e6b0; --c2:#2f8cff; --c3:#ffffff; --c4:#ff7ac8; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html,body { background:transparent; overflow:hidden; font-family:var(--font); }
+/* Tamaño recomendado en OBS: 480 x 420 */
+#wrap { width:480px; padding:18px 14px 10px 8px; }
+.tag { display:inline-block; background:var(--c4); color:var(--ink); border:3px solid var(--ink); border-radius:999px;
+  padding:1px 14px; font-size:14px; font-weight:700; letter-spacing:1px; transform:rotate(-3deg); box-shadow:3px 3px 0 var(--ink); margin:0 0 14px 8px; }
+.item { position:relative; display:flex; align-items:center; gap:12px; height:58px; margin:0 0 12px 0; padding:0 14px 0 52px;
+  border:4px solid var(--ink); border-radius:20px; background:linear-gradient(135deg,var(--c1),var(--c2)); box-shadow:5px 5px 0 var(--ink);
+  animation:slide .6s cubic-bezier(.34,1.56,.64,1) both; overflow:hidden; }
+.item::before { content:""; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(rgba(255,255,255,.2) 2px,transparent 2.6px) 0 0/14px 14px; }
+@keyframes slide { from { transform:translateX(-120%) rotate(-4deg); opacity:0; } to { transform:none; opacity:1; } }
+.num { position:absolute; left:-4px; top:50%; width:44px; height:44px; margin-top:-22px; border-radius:50%;
+  background:var(--c4); color:var(--ink); border:4px solid var(--ink); display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; z-index:2; }
+.txt { position:relative; z-index:2; min-width:0; flex:1; }
+.t, .r { white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  text-shadow:2px 2px 0 var(--ink),-2px 2px 0 var(--ink),2px -2px 0 var(--ink),-2px -2px 0 var(--ink),0 3px 0 var(--ink); }
+.t { font-size:19px; font-weight:700; color:var(--text); line-height:1.15; }
+.r { font-size:14px; font-weight:600; color:var(--c4); }
+.more, .empty { margin:4px 0 0 12px; font-size:16px; font-weight:700; color:var(--text);
+  text-shadow:2px 2px 0 var(--ink),-2px 2px 0 var(--ink),2px -2px 0 var(--ink),-2px -2px 0 var(--ink); }
+</style>
+</head>
+<body>
+<div id="wrap" hidden>
+  <div class="tag">♪ PRÓXIMAS</div>
+  <div id="list"></div>
+</div>
+<script>
+const params = new URLSearchParams(location.search);
+if (params.get('theme')) document.body.dataset.theme = params.get('theme');
+['ink','c1','c2','c3','c4'].forEach(k => {
+  const v = params.get(k);
+  if (v && /^[0-9a-f]{3,8}$/i.test(v)) document.documentElement.style.setProperty('--' + k, '#' + v);
+});
+const MAX = Math.max(1, Math.min(10, +params.get('max') || 5));
+const showEmpty = params.get('empty') === '1';   // ?empty=1 muestra el mensaje cuando la cola está vacía
+let lastKey = '';
+
+function render(queue) {
+  const key = queue.map(s => s.id + s.requester).join('|') + MAX;
+  if (key === lastKey) return;
+  lastKey = key;
+  const wrap = document.getElementById('wrap'), list = document.getElementById('list');
+  list.textContent = '';
+  if (!queue.length) {
+    wrap.hidden = !showEmpty;
+    if (showEmpty) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = '¡Pide tu canción con !sr!'; list.appendChild(e); }
+    return;
+  }
+  wrap.hidden = false;
+  queue.slice(0, MAX).forEach((s, i) => {
+    const it = document.createElement('div'); it.className = 'item'; it.style.animationDelay = (i * 0.07) + 's';
+    const n = document.createElement('div'); n.className = 'num'; n.textContent = i + 1;
+    const box = document.createElement('div'); box.className = 'txt';
+    const t = document.createElement('div'); t.className = 't'; t.textContent = s.title;
+    const r = document.createElement('div'); r.className = 'r'; r.textContent = 'Pedida por ' + s.requester;
+    box.append(t, r); it.append(n, box); list.appendChild(it);
+  });
+  if (queue.length > MAX) {
+    const m = document.createElement('div'); m.className = 'more'; m.textContent = '+ ' + (queue.length - MAX) + ' más…';
+    list.appendChild(m);
+  }
+}
+
+const isLocal = /^(localhost|127\.0\.0\.1)(:|$)/.test(location.host);
+if (params.has('demo') || !isLocal) {
+  render([
+    { id: 'a', title: 'Cielo de neón (Extended Mix)', requester: 'Ana' },
+    { id: 'b', title: 'Candy Pop Parade', requester: 'Beto' },
+    { id: 'c', title: 'Una canción con un título larguísimo para probar el recorte', requester: 'Camila' }
+  ]);
+} else {
+  (function connect() {
+    const ws = new WebSocket((location.protocol === 'https:' ? 'wss' : 'ws') + '://' + location.host);
+    ws.onmessage = e => { const m = JSON.parse(e.data); if (m.type === 'state') render(m.queue || []); };
+    ws.onclose = () => setTimeout(connect, 2000);
+  })();
+}
+</script>
+</body>
+</html>

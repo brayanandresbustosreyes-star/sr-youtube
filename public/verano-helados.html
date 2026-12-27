@@ -1,0 +1,45 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Verano · Carrito de helados</title>
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="cartoon.css">
+<style>
+/* Tamaño recomendado en OBS: 640 x 300 */
+#stage { width: 640px; height: 300px; }
+.awn { position: absolute; left: 22px; top: 12px; width: 440px; height: 76px; filter: drop-shadow(0 5px 3px rgba(0,0,0,.3)); }
+.awn .bar { position: absolute; left: 0; right: 0; top: 0; height: 18px; border-radius: 9px; background: linear-gradient(180deg, #d19a5c, #a9743a); box-shadow: inset 0 0 0 3px #4a2c12; }
+.awn .row { position: absolute; left: 6px; right: 6px; top: 14px; display: flex; }
+.awn .row i { flex: 1; height: 54px; border-radius: 0 0 22px 22px; box-shadow: inset 0 0 0 3px rgba(120,20,40,.55); }
+.awn .row i:nth-child(odd) { background: #ff5d73; } .awn .row i:nth-child(even) { background: #fff7f0; }
+.cart { left: 22px; top: 92px; width: 440px; height: 176px; --o: #4a2c12; --c1: #d9a366; --c2: #b27c42; }
+.ring { left: 40px; top: 108px; --rs: 126px; }
+.txt { position: absolute; left: 182px; right: 196px; top: 108px; }
+.title { font-size: 33px; color: #fff; text-shadow: 3px 3px 0 #3a2412; line-height: 1.2; padding: 3px 4px; margin: -3px -4px; }
+.artist { font-size: 21px; color: #ffe27a; text-shadow: 2px 2px 0 #3a2412; line-height: 1.3; }
+.cbar { position: absolute; left: 182px; right: 196px; top: 192px; height: 18px; border-radius: 10px; background: #fff7f0; box-shadow: inset 0 0 0 3px #4a2c12; overflow: hidden; }
+.cbar i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(135deg, #ff5d73 0 10px, #ffb3c0 10px 20px); transition: width 1s linear; }
+.times { position: absolute; left: 182px; right: 196px; top: 218px; display: flex; justify-content: space-between; font-size: 17px; color: #fff; text-shadow: 2px 2px 0 #3a2412; }
+.wheel { position: absolute; top: 250px; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle, #d9a366 0 22%, #4a2c12 24% 34%, #8f5a28 36%); box-shadow: inset 0 0 0 3px #3a2412; }
+.cone { position: absolute; left: 520px; top: 214px; width: 78px; height: 84px; clip-path: polygon(0 0, 100% 0, 50% 100%); background: repeating-linear-gradient(45deg, #d89a50 0 9px, #b8782c 9px 12px), #d89a50; filter: drop-shadow(0 3px 2px rgba(0,0,0,.3)); z-index: 2; }
+.cone::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, transparent 0 9px, rgba(120,70,10,.5) 9px 12px); }
+.sc { position: absolute; left: 515px; width: 88px; height: 62px; border-radius: 50% 50% 46% 46%; transform: scale(0); transition: transform .35s cubic-bezier(.34,1.56,.64,1); box-shadow: inset 0 -6px 0 rgba(0,0,0,.14), inset 0 5px 0 rgba(255,255,255,.28); z-index: 3; }
+.sc.on { transform: scale(1); }
+.sc::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -8px; height: 18px; background: inherit; border-radius: 0 0 40% 40% / 0 0 100% 100%; clip-path: polygon(0 0, 100% 0, 92% 100%, 78% 40%, 62% 100%, 46% 40%, 28% 100%, 12% 60%); }
+.cherry { position: absolute; left: 547px; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a98, #d11f3a); box-shadow: 0 2px 2px rgba(0,0,0,.3); transform: scale(0); transition: transform .35s cubic-bezier(.34,1.56,.64,1); z-index: 4; }
+.cherry.on { transform: scale(1); } .cherry::before { content: ""; position: absolute; left: 11px; top: -12px; width: 3px; height: 14px; background: #3d7a1a; border-radius: 2px; transform: rotate(14deg); }
+</style></head><body>
+<div id="stage"><div class="enter out" id="card">
+  <div class="awn"><div class="bar"></div><div class="row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="s shp-pill cart still"><div class="o"></div><div class="f"></div></div>
+  <div class="ring"><img data-f="cover" alt=""></div>
+  <div class="txt"><div class="title mqbox"><span class="mq" data-f="title"></span></div><div class="artist mqbox"><span class="mq" data-f="artist"></span></div></div>
+  <div class="cbar"><i data-f="bar"></i></div>
+  <div class="times"><span data-f="cur">0:00</span><span data-f="dur">0:00</span></div>
+  <i class="wheel" style="left:60px"></i><i class="wheel" style="left:380px"></i>
+  <i class="sc" id="sc4" style="top:62px;background:#7aa8ff"></i><i class="sc" id="sc3" style="top:92px;background:#8a5a3a"></i><i class="sc" id="sc2" style="top:122px;background:#ffe7a3"></i><i class="sc" id="sc1" style="top:152px;background:#7ee8c0"></i><i class="sc" id="sc0" style="top:182px;background:#ff7aa8"></i>
+  <i class="cherry" id="ch" style="top:44px"></i>
+  <i class="cone"></i>
+</div></div>
+<script src="glass.js"></script>
+<script>
+const sc = [0, 1, 2, 3, 4].map(i => document.getElementById('sc' + i)), ch = document.getElementById('ch');
+let last = -1; const paint = n => { if (n === last) return; last = n; sc.forEach((e, i) => e.classList.toggle('on', i < n)); ch.classList.toggle('on', n >= 5); };
+Glass.run({ root: '#card', onSong() { last = -1; paint(0); }, onProgress(t, d) { const p = t / d; paint(Math.min(5, Math.floor(p * 5 + 0.35))); } });
+</script></body></html>

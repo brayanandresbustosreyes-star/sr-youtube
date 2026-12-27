@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Aviso de pedido</title>
+<link rel="stylesheet" href="rhythm.css">
+<style>
+/* Tamaño recomendado en OBS: 700 x 360 (aparece unos segundos cada vez que alguien pide una canción) */
+#stage { width: 700px; height: 360px; }
+.alert { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.alert.show { animation: inout 5.2s ease-in-out forwards; }
+@keyframes inout {
+  0%   { opacity: 0; transform: scale(.3) rotate(-14deg); }
+  8%   { opacity: 1; transform: scale(1.12) rotate(3deg); }
+  13%  { transform: scale(1) rotate(-2deg); }
+  88%  { opacity: 1; transform: scale(1) rotate(-2deg); }
+  100% { opacity: 0; transform: scale(.7) translateY(30px) rotate(-6deg); }
+}
+.star { position: absolute; left: 215px; top: 0; width: 270px; height: 270px; }
+.star svg { width: 100%; height: 100%; overflow: visible; animation: spin 18s linear infinite; transform-origin: 50% 50%; }
+.star .txt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; transform: rotate(-4deg); }
+.star .big { font-size: 36px; font-weight: 700; color: var(--ink); line-height: 1; letter-spacing: 1px; }
+.star .pos { margin-top: 6px; font-size: 20px; font-weight: 700; color: var(--ink); }
+.banner { position: absolute; left: 40px; right: 40px; top: 232px; height: 104px; padding: 12px 22px 12px 120px; border-radius: 26px; transform: rotate(1.5deg);
+  display: flex; flex-direction: column; justify-content: center; }
+.banner img { position: absolute; z-index: 3; left: -26px; top: 50%; width: 112px; height: 112px; margin-top: -56px; border-radius: 50%; object-fit: cover;
+  border: 5px solid #fff; box-shadow: 0 0 0 4px var(--ink), 5px 5px 0 4px var(--ink); background: var(--c2); }
+.who { position: relative; z-index: 2; font-size: 20px; font-weight: 700; color: var(--c4); line-height: 1.2; }
+.song { position: relative; z-index: 2; font-size: 26px; font-weight: 700; color: var(--text); line-height: 1.2; }
+.song, .who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 2px 3px 4px; margin: 0 -3px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="alert" id="alert">
+    <div class="star">
+      <svg viewBox="-104 -104 208 208" id="starsvg"></svg>
+      <div class="txt"><div class="big">¡NUEVO<br>PEDIDO!</div><div class="pos" id="pos"></div></div>
+    </div>
+    <div class="panel banner">
+      <img id="img" alt="">
+      <div class="who shadowed" id="who"></div>
+      <div class="song shadowed" id="song"></div>
+    </div>
+  </div>
+</div>
+<script src="rhythm.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+// Estrella de 16 puntas (estallido tipo cómic)
+(function () {
+  const pts = []; for (let i = 0; i < 32; i++) { const a = i * Math.PI / 16, r = i % 2 ? 66 : 98; pts.push((Math.cos(a) * r).toFixed(1) + ',' + (Math.sin(a) * r).toFixed(1)); }
+  $('starsvg').innerHTML = '<polygon points="' + pts.join(' ') + '" fill="var(--c4)" stroke="var(--ink)" stroke-width="7" stroke-linejoin="round"/>';
+})();
+
+const pending = []; let busy = false;
+function next() {
+  if (busy || !pending.length) return;
+  busy = true;
+  const m = pending.shift(), s = m.song;
+  $('img').src = s.thumb || '';
+  $('who').textContent = (s.requester || 'Alguien') + ' pidió:';
+  $('song').textContent = s.title || '';
+  $('pos').textContent = m.position ? '#' + m.position + ' en la cola' : '';
+  const a = $('alert'); a.classList.remove('show'); void a.offsetWidth; a.classList.add('show');
+  setTimeout(() => { busy = false; next(); }, 5400);
+}
+Rhythm.start({ added(m) { if (pending.length < 6) pending.push(m); next(); } });
+</script>
+</body>
+</html>

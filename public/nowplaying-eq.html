@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sonando ahora · Ecualizador</title>
+<link rel="stylesheet" href="rhythm.css">
+<style>
+/* Tamaño recomendado en OBS: 640 x 200 */
+#stage { width: 640px; height: 200px; }
+.bob { position: absolute; left: 18px; top: 26px; width: 596px; }
+.card { min-height: 148px; padding: 20px 190px 30px 150px; display: flex; flex-direction: column; justify-content: center;
+  transition: transform .7s cubic-bezier(.34,1.56,.64,1), opacity .4s; }
+.card.out { transform: translateY(40px) scale(.85); opacity: 0; }
+.tag { top: -16px; left: 150px; }
+.cover { position: absolute; z-index: 3; left: 20px; top: 50%; width: 108px; height: 108px; margin-top: -54px; transform: rotate(-5deg); }
+.cover img { width: 100%; height: 100%; object-fit: cover; border-radius: 22px; border: 5px solid #fff; box-shadow: 0 0 0 4px var(--ink), 4px 4px 0 4px var(--ink); background: var(--c2); }
+.badge { right: -12px; bottom: -12px; width: 36px; height: 36px; font-size: 13px; border-width: 3px; }
+.title { position: relative; z-index: 2; font-size: 27px; font-weight: 700; color: var(--text); line-height: 1.2; }
+.by { position: relative; z-index: 2; font-size: 21px; font-weight: 600; color: var(--c4); line-height: 1.25; }
+.by .pill { font-size: 12px; padding: 1px 9px; vertical-align: 3px; }
+.eq { position: absolute; z-index: 2; right: 22px; top: 20px; bottom: 34px; width: 150px; display: flex; align-items: flex-end; justify-content: space-between; }
+.eq i { display: block; width: 13px; height: 100%; border: 3px solid var(--ink); border-radius: 7px; transform-origin: bottom; animation: eqb var(--d) ease-in-out infinite; animation-delay: var(--dl); }
+.eq i:nth-child(3n+1) { background: var(--c3); } .eq i:nth-child(3n+2) { background: var(--c4); } .eq i:nth-child(3n) { background: #fff; }
+@keyframes eqb { 0%,100% { transform: scaleY(.18); } 50% { transform: scaleY(var(--pk)); } }
+.track { position: absolute; z-index: 2; left: 150px; right: 22px; bottom: 11px; height: 12px; border-width: 3px; border-radius: 8px; }
+.track .fill { background-size: 18px 18px, auto; }
+.time { position: absolute; z-index: 2; right: 26px; bottom: 28px; font-size: 14px; font-weight: 700; color: var(--text); }
+.burst { right: 14px; top: -34px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bob">
+    <div class="panel card out" id="card">
+      <div class="tag" id="tag">♪ NOW PLAYING</div>
+      <div class="cover"><img id="cover" alt=""><div class="badge" id="badge">▶</div></div>
+      <div class="title shadowed mqbox"><span id="title" class="mq"></span></div>
+      <div class="by shadowed mqbox" id="by"></div>
+      <div class="eq" id="eq"></div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <div class="burst shadowed" id="burst"></div>
+    </div>
+  </div>
+</div>
+<script src="rhythm.js"></script>
+<script>
+const $ = id => document.getElementById(id), card = $('card');
+for (let i = 0; i < 9; i++) {
+  const b = document.createElement('i');
+  b.style.setProperty('--d', (0.45 + Math.random() * 0.7).toFixed(2) + 's');
+  b.style.setProperty('--dl', (-Math.random()).toFixed(2) + 's');
+  b.style.setProperty('--pk', (0.55 + Math.random() * 0.45).toFixed(2));
+  $('eq').appendChild(b);
+}
+let currentId = null;
+Rhythm.start({
+  state(m) {
+    document.body.classList.toggle('paused', !!m.paused);
+    $('badge').textContent = m.paused ? '❚❚' : '▶';
+    $('tag').textContent = m.paused ? '⏸ PAUSA' : '♪ NOW PLAYING';
+    const c = m.current;
+    if (!c) { card.classList.add('out'); currentId = null; return; }
+    if (c.id !== currentId) {
+      currentId = c.id; $('cover').src = c.thumb || ''; $('title').textContent = c.title || '';
+      Rhythm.byLine($('by'), c);
+      const f = $('fill'); f.style.transition = 'none'; f.style.width = '0%'; void f.offsetWidth; f.style.transition = '';
+      requestAnimationFrame(() => Rhythm.marquee($('title')));
+      card.classList.remove('out'); Rhythm.burst($('burst'));
+    }
+  },
+  progress(m) { if (m.id === currentId && m.d) $('fill').style.width = Math.min(100, m.t / m.d * 100) + '%'; }
+});
+</script>
+</body>
+</html>

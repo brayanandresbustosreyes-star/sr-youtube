@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Aviso de pedido · Barra</title>
+<link rel="stylesheet" href="rhythm.css">
+<style>
+/* Tamaño recomendado en OBS: 780 x 145 (baja desde arriba unos segundos cada vez que alguien pide) */
+#stage { width: 780px; height: 145px; }
+.bar { position: absolute; left: 70px; top: 30px; width: 690px; height: 90px; padding: 16px 26px 6px 84px; border-radius: 41px; display: flex; flex-direction: column; justify-content: center;
+  transform: translateY(-160px); }
+.bar.show { animation: drop 4.6s cubic-bezier(.34,1.56,.64,1) forwards; }
+@keyframes drop { 0% { transform: translateY(-160px); } 12% { transform: translateY(0); } 88% { transform: translateY(0); } 100% { transform: translateY(-160px); } }
+.panel::before { border-radius: 37px; }
+.bar img { position: absolute; z-index: 3; left: -52px; top: 50%; width: 104px; height: 104px; margin-top: -52px; border-radius: 50%; object-fit: cover;
+  border: 5px solid #fff; box-shadow: 0 0 0 4px var(--ink), 5px 5px 0 4px var(--ink); background: var(--c2); }
+.tag { top: -18px; left: 90px; }
+.who { position: relative; z-index: 2; font-size: 17px; font-weight: 700; color: var(--c4); line-height: 1.2; }
+.song { position: relative; z-index: 2; font-size: 26px; font-weight: 700; color: var(--text); line-height: 1.2; }
+.pos { position: absolute; z-index: 3; right: 20px; top: 50%; margin-top: -16px; background: var(--ink); color: var(--c3); border-radius: 999px; padding: 4px 14px; font-size: 15px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="panel bar" id="bar">
+    <img id="img" alt="">
+    <div class="tag">★ NUEVO PEDIDO ★</div>
+    <div class="who shadowed mqbox"><span id="who" class="mq"></span></div>
+    <div class="song shadowed mqbox"><span id="song" class="mq"></span></div>
+    <div class="pos" id="pos"></div>
+  </div>
+</div>
+<script src="rhythm.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const pending = []; let busy = false;
+function next() {
+  if (busy || !pending.length) return; busy = true;
+  const m = pending.shift(), s = m.song;
+  $('img').src = s.thumb || ''; $('who').textContent = (s.requester || 'Alguien') + ' pidió:'; $('song').textContent = s.title || '';
+  $('pos').textContent = m.position ? '#' + m.position : '';
+  const b = $('bar'); b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+  requestAnimationFrame(() => Rhythm.marquee($('song')));
+  setTimeout(() => { busy = false; next(); }, 4800);
+}
+Rhythm.start({ added(m) { if (pending.length < 6) pending.push(m); next(); } });
+</script>
+</body>
+</html>

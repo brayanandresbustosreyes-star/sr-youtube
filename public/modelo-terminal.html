@@ -1,0 +1,35 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Terminal</title>
+<link rel="stylesheet" href="base.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@400;700&display=swap');
+/* Tamaño recomendado en OBS: 600 x 240 */
+#stage { width: 600px; height: 240px; font-family: 'JetBrains Mono', 'Consolas', monospace; }
+.card { position: absolute; left: 12px; top: 12px; width: 576px; height: 206px; background: #131316; border: 1px solid #26262c; box-shadow: 0 14px 34px rgba(0,0,0,.55); }
+.card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #ff1ec8; box-shadow: 0 0 12px rgba(255,30,200,.6); }
+.cover { position: absolute; left: 26px; top: 20px; width: 118px; height: 118px; border: 1px solid #2c2c33; object-fit: cover; filter: grayscale(.5) brightness(.8); background: #1d1d22; }
+.rt { position: absolute; left: 166px; right: 22px; top: 18px; }
+.artist { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #7b7b86; line-height: 1.6; }
+.artist b { color: #ff1ec8; } .artist u { text-decoration: none; margin: 0 6px; }
+.title { font-family: 'Archivo Black', 'Arial Black', sans-serif; font-size: 36px; color: #fff; line-height: 1.25; }
+.seg { display: flex; gap: 2px; height: 12px; margin-top: 12px; } .seg i { flex: 1; background: #2a2a31; } .seg i.on { background: #ff1ec8; }
+.times { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: #6e6e78; }
+.next { position: absolute; left: 26px; right: 22px; bottom: 0; height: 52px; border-top: 1px solid #26262c; display: flex; align-items: center; gap: 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #6e6e78; white-space: nowrap; overflow: hidden; }
+.next .note { color: #8a63d2; font-size: 18px; } .next b { color: #fff; font-weight: 700; overflow: hidden; text-overflow: ellipsis; } .next .a { color: #e5304a; font-weight: 700; }
+</style></head><body>
+<div id="stage"><div class="enter out" id="card"><div class="card">
+  <img class="cover" data-f="cover" alt="">
+  <div class="rt">
+    <div class="artist mqbox"><span class="mq"><b>Artist</b><u>//</u><span data-f="artist"></span></span></div>
+    <div class="title mqbox"><span class="mq" data-f="title"></span></div>
+    <div class="seg" id="seg"></div>
+    <div class="times"><span data-f="cur">0:00</span><span data-f="dur">0:00</span></div>
+  </div>
+  <div class="next"><span class="note">♪</span><span>NEXT</span><span>//</span><b data-f="nexttitle"></b><span class="a" data-f="nextartist"></span></div>
+</div></div></div>
+<script src="glass.js"></script>
+<script>
+const seg = document.getElementById('seg'), N = 40, blocks = [];
+for (let i = 0; i < N; i++) { const b = document.createElement('i'); seg.appendChild(b); blocks.push(b); }
+let last = -1; const paint = on => { if (on === last) return; last = on; blocks.forEach((b, i) => b.classList.toggle('on', i < on)); };
+Glass.run({ root: '#card', onSong() { last = -1; paint(0); }, onProgress(t, d) { paint(Math.round(t / d * N)); } });
+</script></body></html>

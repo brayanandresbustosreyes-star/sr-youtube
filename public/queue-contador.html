@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cola · Contador</title>
+<link rel="stylesheet" href="rhythm.css">
+<style>
+/* Tamaño recomendado en OBS: 440 x 110   (?empty=1 lo muestra aunque no haya cola) */
+#stage { width: 440px; height: 110px; transition: transform .6s cubic-bezier(.34,1.56,.64,1), opacity .4s; }
+#stage.out { transform: translateY(30px) scale(.85); opacity: 0; }
+.num { position: absolute; z-index: 3; left: 10px; top: 14px; width: 80px; height: 80px; border-radius: 50%; background: var(--c4); color: var(--ink);
+  border: 5px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; animation: pulse 1.4s ease-in-out infinite; }
+.num b { font-size: 34px; } .num small { font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+.pill2 { position: absolute; left: 62px; top: 24px; width: 360px; height: 62px; padding: 6px 18px 6px 48px; border-radius: 31px; display: flex; flex-direction: column; justify-content: center; }
+.panel::before { border-radius: 27px; }
+.k { position: relative; z-index: 2; font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--c4); }
+.t { position: relative; z-index: 2; font-size: 20px; font-weight: 700; color: var(--text); line-height: 1.2; }
+</style>
+</head>
+<body>
+<div id="stage" class="out">
+  <div class="num"><b id="n">0</b><small>EN COLA</small></div>
+  <div class="panel pill2">
+    <div class="k shadowed">SIGUIENTE ▸</div>
+    <div class="t shadowed mqbox"><span id="t" class="mq"></span></div>
+  </div>
+</div>
+<script src="rhythm.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const showEmpty = Rhythm.params.get('empty') === '1';
+Rhythm.start({
+  state(m) {
+    const q = m.queue || [];
+    $('n').textContent = q.length;
+    $('t').textContent = q.length ? q[0].title + ' · @' + q[0].requester : '¡Pide con !sr!';
+    $('stage').classList.toggle('out', !q.length && !showEmpty);
+    requestAnimationFrame(() => Rhythm.marquee($('t')));
+  }
+});
+</script>
+</body>
+</html>
