@@ -38,6 +38,11 @@
 <body>
 <div class="wrap">
   <h1>🎵 Song Request <small>YouTube Music → Twitch</small></h1>
+  <div class="hint" id="pagesBanner" hidden style="margin-top:12px;border-color:var(--accent)">
+    <b>Estás viendo la vista web en GitHub Pages.</b><br>
+    <span class="muted">GitHub Pages no ejecuta el servidor Node.js (<code>server.js</code>), así que Twitch y YouTube Music (Pear Desktop) solo funcionan en local ejecutando <code>start.bat</code> o <code>node server.js</code> en tu PC (<code>http://localhost:3000</code>). Aquí sí puedes probar los 58 overlays en modo demo.</span>
+    <div class="row" style="margin-top:10px;margin-bottom:0"><a href="overlays.html"><button>🎨 Abrir galería de overlays (demo)</button></a></div>
+  </div>
 
   <div class="grid">
     <section class="card">
@@ -85,7 +90,7 @@
     <section class="card">
       <h2>Overlays para OBS</h2>
       <p class="muted">En OBS: Fuentes → + → Navegador. Pega la dirección y el tamaño.</p>
-      <div class="row"><a href="/overlays.html" target="_blank"><button>🎨 Abrir la galería de overlays</button></a></div>
+      <div class="row"><a href="overlays.html" target="_blank"><button>🎨 Abrir la galería de overlays</button></a></div>
       <p class="muted">Ahí ves cómo se ve cada diseño (58 en total), eliges tus favoritos con ⭐ y copias las direcciones y tamaños para OBS.</p>
       <p class="muted">"Ver" abre una vista de prueba con datos de ejemplo. Cambia los colores agregando <code>?theme=neon</code>, <code>?theme=sunny</code> o <code>?theme=mint</code> al final de la dirección.</p>
       <p class="muted">Para que se escuche la música en el stream, agrega en OBS una fuente <b>Captura de audio de aplicación</b> y elige Pear Desktop.</p>
@@ -156,8 +161,10 @@ function renderStatus(s) {
   renderOverlays(s.port);
 }
 
-async function refresh() { try { renderStatus(await api('/api/status')); } catch {} }
-setInterval(refresh, 1500); refresh();
+const isLocal = /^(localhost|127\.0\.0\.1)(:|$)/.test(location.host);
+async function refresh() { if (!isLocal) return; try { renderStatus(await api('/api/status')); } catch {} }
+if (isLocal) { setInterval(refresh, 1500); refresh(); }
+else { $('pagesBanner').hidden = false; $('pearTxt').textContent = 'solo disponible en local'; $('twTxt').textContent = 'solo disponible en local'; $('btnLogin').disabled = true; }
 
 $('btnLogin').onclick = async () => {
   const r = await api('/api/twitch/login', 'POST');

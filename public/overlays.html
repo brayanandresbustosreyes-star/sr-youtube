@@ -45,7 +45,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>🎨 Galería de overlays</h1><a href="/">← Volver al panel</a></div>
+  <div class="top"><h1>🎨 Galería de overlays</h1><a href="index.html">← Volver al panel</a></div>
   <p class="muted">Mira cómo se ve cada diseño y elige con ⭐. Abajo del título aparecerán las direcciones de tus elegidos, listas para copiar y pegar en OBS.</p>
 
   <div class="bar">
@@ -142,7 +142,8 @@ const O = [
 const THEMES = [['', 'Pop'], ['neon', 'Neón'], ['sunny', 'Soleado'], ['mint', 'Menta']];
 const BGS = [['dark', 'Oscuro'], ['light', 'Claro'], ['check', 'Cuadros']];
 
-const base = location.protocol.startsWith('http') ? location.origin : 'http://localhost:3000';
+const isLocal = /^(localhost|127\.0\.0\.1)(:|$)/.test(location.host);
+const base = isLocal ? location.origin : 'http://localhost:3000';
 let theme = '', bg = 'dark', cat = 'all', live = false;
 let favs = []; try { favs = JSON.parse(localStorage.getItem('sr-fav') || '[]'); } catch {}
 const saveFavs = () => { try { localStorage.setItem('sr-fav', JSON.stringify(favs)); } catch {} };
@@ -230,6 +231,7 @@ function render() {
 }
 
 $('live').onchange = e => { live = e.target.checked; render(); };
+if (!isLocal) { $('live').disabled = true; $('live').parentElement.title = 'Para usar tu música real abre http://localhost:3000 en tu PC'; }
 window.addEventListener('resize', fit);
 buildControls(); render();
 </script>
