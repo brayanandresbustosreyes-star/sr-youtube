@@ -58,11 +58,13 @@
     <label class="sw"><input type="checkbox" id="live"> Usar mi música real</label>
   </div>
 
+  <div id="masterBox" class="picked"></div>
   <div id="picked" class="picked" hidden></div>
   <div id="list"></div>
 </div>
 <div id="toast"></div>
 
+<script src="app-sync.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 // Cada modelo es una sección propia
@@ -160,7 +162,23 @@ let theme = '', bg = 'dark', cat = 'all', live = false;
 let favs = []; try { favs = JSON.parse(localStorage.getItem('sr-fav') || '[]'); } catch {}
 const saveFavs = () => { try { localStorage.setItem('sr-fav', JSON.stringify(favs)); } catch {} };
 let activeOverlay = ''; try { activeOverlay = localStorage.getItem('sr-pear:active-overlay') || ''; } catch {}
-const setActiveOverlay = file => { activeOverlay = file; try { localStorage.setItem('sr-pear:active-overlay', file); } catch {} };
+const relay = room && window.SrSync ? SrSync.createRelay({ room }) : null;
+const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('sr-pear') : null;
+const masterUrl = () => base + '/overlay.html' + (room ? '?room=' + encodeURIComponent(room) : '');
+
+function broadcastOverlay(o) {
+  if (!o) return;
+  const msg = { type: 'overlay', file: o[2], w: o[3], h: o[4], theme };
+  try { localStorage.setItem('sr-pear:active-overlay-cfg', JSON.stringify(msg)); } catch {}
+  if (bc) bc.postMessage(msg);
+  if (relay) relay.publish(msg);
+}
+
+const setActiveOverlay = o => {
+  activeOverlay = o[2];
+  try { localStorage.setItem('sr-pear:active-overlay', o[2]); } catch {}
+  broadcastOverlay(o);
+};
 
 function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; setTimeout(() => (e.style.display = 'none'), 2000); }
 const q = extra => { const p = []; if (extra) p.push(extra); if (theme) p.push('theme=' + theme); return p.length ? '?' + p.join('&') : ''; };
@@ -180,9 +198,26 @@ function chips(boxId, items, get, set) {
   });
 }
 function buildControls() {
-  chips('themes', THEMES, () => theme, v => (theme = v));
+  const onThemeChange = v => {
+    theme = v;
+    const activeObj = O.find(o => o[2] === activeOverlay);
+    if (activeObj) broadcastOverlay(activeObj);
+  };
+  chips('themes', THEMES, () => theme, onThemeChange);
   chips('bgs', BGS, () => bg, v => (bg = v));
   chips('cats', [['all', 'Todos'], ...Object.keys(CATS).map(k => [k, CHIP[k]]), ['fav', '⭐ Elegidos']], () => cat, v => (cat = v));
+}
+
+function renderMaster() {
+  const box = $('masterBox'); box.textContent = '';
+  const h = document.createElement('h3');
+  h.textContent = '📺 URL única para OBS (1920 × 1080) — pon esta dirección una sola vez en OBS y cambia el diseño desde aquí';
+  box.appendChild(h);
+  const r = document.createElement('div'); r.className = 'prow';
+  const s = document.createElement('span'); s.className = 'muted'; s.textContent = '1920 × 1080';
+  const c = document.createElement('code'); c.textContent = masterUrl();
+  const b = document.createElement('button'); b.className = 'b'; b.textContent = 'Copiar URL única'; b.onclick = () => copy(masterUrl());
+  r.append(s, c, b); box.appendChild(r);
 }
 
 function renderPicked() {
@@ -221,6 +256,7 @@ function fit() {
 }
 
 function render() {
+  renderMaster();
   renderPicked();
   const root = $('list'); root.textContent = '';
   Object.keys(CATS).forEach(k => {
@@ -250,7 +286,7 @@ function render() {
       const btns = document.createElement('div'); btns.className = 'btns';
       const useBtn = document.createElement('button'); useBtn.className = 'b ' + (isAct ? 'ok' : '');
       useBtn.textContent = isAct ? '✅ En uso' : 'Usar este overlay';
-      useBtn.onclick = () => { setActiveOverlay(o[2]); copy(realUrl(o)); toast('Overlay en uso y dirección copiada'); render(); };
+      useBtn.onclick = () => { setActiveOverlay(o); toast('Overlay cambiado en OBS'); render(); };
       const cp = document.createElement('button'); cp.className = 'b ghost'; cp.textContent = 'Copiar dirección'; cp.onclick = () => copy(realUrl(o));
       const op = document.createElement('button'); op.className = 'b ghost'; op.textContent = 'Abrir'; op.onclick = () => window.open(o[2] + q('demo'), '_blank');
       btns.append(useBtn, cp, op);

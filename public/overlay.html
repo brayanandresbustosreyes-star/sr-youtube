@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Song Request · Overlay OBS (1920×1080)</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #frame {
+    border: 0;
+    background: transparent;
+    display: block;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+<iframe id="frame" scrolling="no" allowtransparency="true"></iframe>
+<script src="app-sync.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const room = params.get('room') || (() => { try { return localStorage.getItem('sr-pear:room') || ''; } catch { return ''; } })();
+const frame = document.getElementById('frame');
+
+let currentKey = '';
+
+function applyOverlay(cfg) {
+  const file = (cfg && cfg.file) || 'nowplaying.html';
+  const w = +(cfg && cfg.w) || 780;
+  const h = +(cfg && cfg.h) || 245;
+  const theme = (cfg && cfg.theme) || params.get('theme') || '';
+  const key = `${file}|${w}|${h}|${theme}`;
+  if (key === currentKey) return;
+  currentKey = key;
+
+  frame.style.width = w + 'px';
+  frame.style.height = h + 'px';
+
+  const q = [];
+  if (room) q.push('room=' + encodeURIComponent(room));
+  if (theme) q.push('theme=' + encodeURIComponent(theme));
+  if (params.has('demo')) q.push('demo=1');
+  q.push('_v=' + Date.now());
+  frame.src = file + '?' + q.join('&');
+}
+
+// Carga inicial desde localStorage o por defecto
+try {
+  const saved = JSON.parse(localStorage.getItem('sr-pear:active-overlay-cfg') || 'null');
+  applyOverlay(saved);
+} catch {
+  applyOverlay(null);
+}
+
+const onMsg = m => {
+  if (m && m.type === 'overlay' && m.file) {
+    try { localStorage.setItem('sr-pear:active-overlay-cfg', JSON.stringify(m)); } catch {}
+    applyOverlay(m);
+  }
+};
+
+if (typeof BroadcastChannel !== 'undefined') {
+  const ch = new BroadcastChannel('sr-pear');
+  ch.onmessage = e => onMsg(e.data);
+}
+window.addEventListener('storage', e => {
+  if (e.key === 'sr-pear:active-overlay-cfg' && e.newValue) {
+    try { onMsg(JSON.parse(e.newValue)); } catch {}
+  }
+});
+
+if (room && window.SrSync) {
+  SrSync.createRelay({ room, onMessage: onMsg });
+}
+</script>
+</body>
+</html>

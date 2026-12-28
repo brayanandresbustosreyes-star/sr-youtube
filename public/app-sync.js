@@ -56,6 +56,7 @@
     let retryTimer = null;
     let connected = false;
     let lastStateJson = null;
+    let lastOverlayJson = null;
 
     function setSt(s) { if (onStatus) onStatus(s); }
 
@@ -105,6 +106,7 @@
               ws.send(buildPacket(0x82, [new Uint8Array([0, 1]), encStr(`sr-pear/${room}/#`), new Uint8Array([0])]));
             }
             if (lastStateJson) sendPub(`sr-pear/${room}/state`, lastStateJson, true);
+            if (lastOverlayJson) sendPub(`sr-pear/${room}/overlay`, lastOverlayJson, true);
             clearInterval(pingTimer);
             pingTimer = setInterval(() => {
               if (ws && ws.readyState === 1) ws.send(new Uint8Array([0xc0, 0x00]));
@@ -138,6 +140,9 @@
         if (msg.type === 'state') {
           lastStateJson = json;
           sendPub(`sr-pear/${room}/state`, json, true);
+        } else if (msg.type === 'overlay') {
+          lastOverlayJson = json;
+          sendPub(`sr-pear/${room}/overlay`, json, true);
         } else {
           sendPub(`sr-pear/${room}/events`, json, false);
         }
