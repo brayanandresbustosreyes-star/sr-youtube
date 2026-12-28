@@ -27,6 +27,9 @@
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(400px,1fr)); gap:16px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; }
   .card.fav { border-color:var(--accent); }
+  .card.active { border-color:var(--ok); box-shadow:0 0 0 1px var(--ok); }
+  .badge-used { display:inline-block; margin-left:6px; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:var(--ok); color:#0b1f16; vertical-align:middle; }
+  button.b.ok { background:var(--ok); color:#0b1f16; }
   .head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:8px; }
   .head b { font-size:16px; } .head .muted { display:block; margin-top:2px; }
   .star { background:transparent; border:0; font-size:24px; cursor:pointer; color:var(--muted); line-height:1; padding:0 2px; }
@@ -147,6 +150,8 @@ const room = new URLSearchParams(location.search).get('room') || (() => { try { 
 let theme = '', bg = 'dark', cat = 'all', live = false;
 let favs = []; try { favs = JSON.parse(localStorage.getItem('sr-fav') || '[]'); } catch {}
 const saveFavs = () => { try { localStorage.setItem('sr-fav', JSON.stringify(favs)); } catch {} };
+let activeOverlay = ''; try { activeOverlay = localStorage.getItem('sr-pear:active-overlay') || ''; } catch {}
+const setActiveOverlay = file => { activeOverlay = file; try { localStorage.setItem('sr-pear:active-overlay', file); } catch {} };
 
 function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; setTimeout(() => (e.style.display = 'none'), 2000); }
 const q = extra => { const p = []; if (extra) p.push(extra); if (theme) p.push('theme=' + theme); return p.length ? '?' + p.join('&') : ''; };
@@ -173,9 +178,20 @@ function buildControls() {
 
 function renderPicked() {
   const box = $('picked'), list = O.filter(o => favs.includes(o[2]));
-  box.hidden = !list.length; box.textContent = '';
+  const activeObj = O.find(o => o[2] === activeOverlay);
+  box.hidden = !list.length && !activeObj; box.textContent = '';
+  if (!list.length && !activeObj) return;
+  if (activeObj) {
+    const h0 = document.createElement('h3'); h0.textContent = '✅ Overlay en uso actualmente'; box.appendChild(h0);
+    const r0 = document.createElement('div'); r0.className = 'prow';
+    const n0 = document.createElement('b'); n0.textContent = CHIP[activeObj[0]] + ' · ' + activeObj[1];
+    const s0 = document.createElement('span'); s0.className = 'muted'; s0.textContent = sizeOf(activeObj);
+    const c0 = document.createElement('code'); c0.textContent = realUrl(activeObj);
+    const b0 = document.createElement('button'); b0.className = 'b ok'; b0.textContent = 'Copiar'; b0.onclick = () => copy(realUrl(activeObj));
+    r0.append(n0, s0, c0, b0); box.appendChild(r0);
+  }
   if (!list.length) return;
-  const h = document.createElement('h3'); h.textContent = '⭐ Mis elegidos — pega cada dirección como fuente Navegador en OBS'; box.appendChild(h);
+  const h = document.createElement('h3'); h.style.marginTop = activeObj ? '12px' : '0'; h.textContent = '⭐ Mis elegidos — pega cada dirección como fuente Navegador en OBS'; box.appendChild(h);
   list.forEach(o => {
     const r = document.createElement('div'); r.className = 'prow';
     const n = document.createElement('b'); n.textContent = CHIP[o[0]] + ' · ' + o[1];
@@ -207,10 +223,12 @@ function render() {
     const g = document.createElement('div'); g.className = 'grid'; root.appendChild(g);
     items.forEach(o => {
       const isFav = favs.includes(o[2]);
-      const c = document.createElement('div'); c.className = 'card' + (isFav ? ' fav' : '');
+      const isAct = activeOverlay === o[2];
+      const c = document.createElement('div'); c.className = 'card' + (isFav ? ' fav' : '') + (isAct ? ' active' : '');
       const head = document.createElement('div'); head.className = 'head';
       const tx = document.createElement('div');
       const t = document.createElement('b'); t.textContent = o[1];
+      if (isAct) { const bu = document.createElement('span'); bu.className = 'badge-used'; bu.textContent = 'En uso'; t.appendChild(bu); }
       const d = document.createElement('span'); d.className = 'muted'; d.textContent = o[5] + ' · ' + sizeOf(o);
       tx.append(t, d);
       const st = document.createElement('button'); st.className = 'star' + (isFav ? ' on' : ''); st.textContent = isFav ? '★' : '☆'; st.title = 'Elegir';
@@ -221,9 +239,12 @@ function render() {
       const f = document.createElement('iframe'); f.src = previewSrc(o); f.setAttribute('scrolling', 'no'); f.title = o[1];
       pv.appendChild(f); stage.appendChild(pv);
       const btns = document.createElement('div'); btns.className = 'btns';
-      const cp = document.createElement('button'); cp.className = 'b'; cp.textContent = 'Copiar dirección'; cp.onclick = () => copy(realUrl(o));
+      const useBtn = document.createElement('button'); useBtn.className = 'b ' + (isAct ? 'ok' : '');
+      useBtn.textContent = isAct ? '✅ En uso' : 'Usar este overlay';
+      useBtn.onclick = () => { setActiveOverlay(o[2]); copy(realUrl(o)); toast('Overlay en uso y dirección copiada'); render(); };
+      const cp = document.createElement('button'); cp.className = 'b ghost'; cp.textContent = 'Copiar dirección'; cp.onclick = () => copy(realUrl(o));
       const op = document.createElement('button'); op.className = 'b ghost'; op.textContent = 'Abrir'; op.onclick = () => window.open(o[2] + q('demo'), '_blank');
-      btns.append(cp, op);
+      btns.append(useBtn, cp, op);
       c.append(head, stage, btns); g.appendChild(c);
     });
   });
