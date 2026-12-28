@@ -122,8 +122,7 @@ const Glass = (() => {
   }
 
   // ---------- conexión y demo ----------
-  const isLocal = /^(localhost|127\.0\.0\.1)(:|$)/.test(location.host);
-  const demoMode = params.has('demo') || !isLocal;
+  const demoMode = params.has('demo');
   function art(a, b, kind) {
     const shapes = {
       sun: '<circle cx="120" cy="105" r="52" fill="#ffd36e"/><g fill="' + b + '" opacity=".55"><rect y="150" width="240" height="6"/><rect y="168" width="240" height="8"/><rect y="190" width="240" height="10"/></g>',
@@ -144,9 +143,24 @@ const Glass = (() => {
   ];
   function start(h) { demoMode ? runDemo(h) : connect(h); }
   function connect(h) {
-    const ws = new WebSocket((location.protocol === 'https:' ? 'wss' : 'ws') + '://' + location.host);
-    ws.onmessage = e => { const m = JSON.parse(e.data); if (m.type === 'state' && h.state) h.state(m); else if (m.type === 'progress' && h.progress) h.progress(m); };
-    ws.onclose = () => setTimeout(() => connect(h), 2000);
+    const dispatch = m => {
+      if (!m) return;
+      if (m.type === 'state' && h.state) h.state(m);
+      else if (m.type === 'progress' && h.progress) h.progress(m);
+    };
+    try {
+      const saved = JSON.parse(localStorage.getItem('sr-pear:state') || 'null');
+      if (saved) setTimeout(() => dispatch(saved), 50);
+    } catch {}
+    if (typeof BroadcastChannel !== 'undefined') {
+      const ch = new BroadcastChannel('sr-pear');
+      ch.onmessage = e => dispatch(e.data);
+    }
+    window.addEventListener('storage', e => {
+      if (e.key === 'sr-pear:state' && e.newValue) {
+        try { dispatch(JSON.parse(e.newValue)); } catch {}
+      }
+    });
   }
   function runDemo(h) {
     let i = +params.get('start') || 0, t = +params.get('at') || 0;

@@ -76,19 +76,27 @@ function render(queue) {
   }
 }
 
-const isLocal = /^(localhost|127\.0\.0\.1)(:|$)/.test(location.host);
-if (params.has('demo') || !isLocal) {
+if (params.has('demo')) {
   render([
     { id: 'a', title: 'Cielo de neón (Extended Mix)', requester: 'Ana' },
     { id: 'b', title: 'Candy Pop Parade', requester: 'Beto' },
     { id: 'c', title: 'Una canción con un título larguísimo para probar el recorte', requester: 'Camila' }
   ]);
 } else {
-  (function connect() {
-    const ws = new WebSocket((location.protocol === 'https:' ? 'wss' : 'ws') + '://' + location.host);
-    ws.onmessage = e => { const m = JSON.parse(e.data); if (m.type === 'state') render(m.queue || []); };
-    ws.onclose = () => setTimeout(connect, 2000);
-  })();
+  const onMsg = m => { if (m && m.type === 'state') render(m.queue || []); };
+  try {
+    const saved = JSON.parse(localStorage.getItem('sr-pear:state') || 'null');
+    if (saved) onMsg(saved);
+  } catch {}
+  if (typeof BroadcastChannel !== 'undefined') {
+    const ch = new BroadcastChannel('sr-pear');
+    ch.onmessage = e => onMsg(e.data);
+  }
+  window.addEventListener('storage', e => {
+    if (e.key === 'sr-pear:state' && e.newValue) {
+      try { onMsg(JSON.parse(e.newValue)); } catch {}
+    }
+  });
 }
 </script>
 </body>

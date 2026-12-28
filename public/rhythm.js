@@ -22,22 +22,32 @@ const Rhythm = (() => {
     { id: 'd5', title: 'Dulce Ritmo', artist: 'Mochi', requester: 'Dani', duration: 190, thumb: svgCover('#ffb02e', '#ff5c7a') }
   ];
 
-  const isLocal = /^(localhost|127\.0\.0\.1)(:|$)/.test(location.host);
-  const demoMode = params.has('demo') || !isLocal;
+  const demoMode = params.has('demo');
 
   function start(h) {
     if (demoMode) runDemo(h); else connect(h);
   }
 
   function connect(h) {
-    const ws = new WebSocket((location.protocol === 'https:' ? 'wss' : 'ws') + '://' + location.host);
-    ws.onmessage = e => {
-      const m = JSON.parse(e.data);
+    const dispatch = m => {
+      if (!m) return;
       if (m.type === 'state' && h.state) h.state(m);
       else if (m.type === 'progress' && h.progress) h.progress(m);
       else if (m.type === 'added' && h.added) h.added(m);
     };
-    ws.onclose = () => setTimeout(() => connect(h), 2000);
+    try {
+      const saved = JSON.parse(localStorage.getItem('sr-pear:state') || 'null');
+      if (saved) setTimeout(() => dispatch(saved), 50);
+    } catch {}
+    if (typeof BroadcastChannel !== 'undefined') {
+      const ch = new BroadcastChannel('sr-pear');
+      ch.onmessage = e => dispatch(e.data);
+    }
+    window.addEventListener('storage', e => {
+      if (e.key === 'sr-pear:state' && e.newValue) {
+        try { dispatch(JSON.parse(e.newValue)); } catch {}
+      }
+    });
   }
 
   function runDemo(h) {

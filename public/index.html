@@ -20,52 +20,54 @@
   button.ghost { background:transparent; border:1px solid var(--line); color:var(--text); }
   button.sm { padding:4px 10px; font-size:13px; }
   button:disabled { opacity:.5; cursor:default; }
-  input[type=text], input[type=number] { background:#12101c; border:1px solid var(--line); color:var(--text); border-radius:8px; padding:8px 10px; font-size:14px; width:100%; }
+  input[type=text], input[type=number], input[type=password] { background:#12101c; border:1px solid var(--line); color:var(--text); border-radius:8px; padding:8px 10px; font-size:14px; width:100%; }
   label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
   .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .hint { background:#12101c; border:1px dashed var(--line); border-radius:10px; padding:10px; font-size:14px; margin-top:8px; }
-  .code { font-size:24px; font-weight:700; letter-spacing:3px; color:var(--accent); }
   .muted { color:var(--muted); font-size:13px; }
   .q { display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-top:1px solid var(--line); font-size:14px; align-items:center; }
   .q span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .url { display:flex; gap:8px; align-items:center; margin:8px 0; }
-  .url code { flex:1; background:#12101c; border:1px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   input[type=range] { flex:1; min-width:140px; }
-  .res { font-size:13px; padding:5px 0; border-top:1px solid var(--line); }
-  #toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#000c; padding:8px 16px; border-radius:20px; font-size:14px; display:none; }
+  .res { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px; padding:6px 0; border-top:1px solid var(--line); }
+  .res span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #ytWrap { margin-top:10px; border-radius:10px; overflow:hidden; background:#000; border:1px solid var(--line); min-height:180px; }
+  #toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#000c; padding:8px 16px; border-radius:20px; font-size:14px; display:none; z-index:99; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>🎵 Song Request <small>YouTube Music → Twitch</small></h1>
-  <div class="hint" id="pagesBanner" hidden style="margin-top:12px;border-color:var(--accent)">
-    <b>Estás viendo la vista web en GitHub Pages.</b><br>
-    <span class="muted">GitHub Pages no ejecuta el servidor Node.js (<code>server.js</code>), así que Twitch y YouTube Music (Pear Desktop) solo funcionan en local ejecutando <code>start.bat</code> o <code>node server.js</code> en tu PC (<code>http://localhost:3000</code>). Aquí sí puedes probar los 58 overlays en modo demo.</span>
-    <div class="row" style="margin-top:10px;margin-bottom:0"><a href="overlays.html"><button>🎨 Abrir galería de overlays (demo)</button></a></div>
-  </div>
+  <h1>🎵 Song Request <small>YouTube → Twitch (Web)</small></h1>
 
   <div class="grid">
     <section class="card">
       <h2>Estado</h2>
-      <div class="row"><span class="dot" id="dotPear"></span><b>YouTube Music (Pear Desktop)</b> <span class="muted" id="pearTxt"></span></div>
+      <div class="row"><span class="dot" id="dotYt"></span><b>Reproductor YouTube</b> <span class="muted" id="ytTxt">cargando…</span></div>
       <div class="row"><span class="dot" id="dotTw"></span><b>Twitch</b> <span class="muted" id="twTxt"></span></div>
       <div class="row">
         <button id="btnLogin">Conectar con Twitch</button>
+        <button id="btnTokenToggle" class="ghost sm">Pegar token</button>
         <button id="btnLogout" class="ghost" hidden>Desconectar cuenta</button>
       </div>
-      <div class="hint" id="loginBox" hidden></div>
+      <div class="hint" id="loginBox" hidden>
+        <div class="muted" style="margin-bottom:6px">Pega un token de chat de Twitch (<code>chat:read</code> + <code>chat:edit</code>), por ejemplo desde <a href="https://twitchtokengenerator.com" target="_blank" rel="noopener" style="color:var(--accent)">twitchtokengenerator.com</a>:</div>
+        <div class="row" style="margin:0">
+          <input type="password" id="fToken" placeholder="oauth:xxxxxxxx..." style="flex:1">
+          <button id="btnSaveToken" class="sm">Conectar</button>
+        </div>
+      </div>
       <p class="muted">Inicia sesión con la cuenta que escribirá en el chat (la tuya o una cuenta de bot).</p>
     </section>
 
     <section class="card">
       <h2>Control</h2>
-      <div id="now" class="row"><b>—</b></div>
+      <div id="now" class="row"><b>Nada sonando</b></div>
       <div class="row">
         <button id="bSkip">⏭ Saltar</button>
         <button id="bPause" class="ghost">⏯ Pausa / Play</button>
       </div>
-      <div class="row">🔊 <input id="vol" type="range" min="0" max="100"> <span id="vv" class="muted"></span></div>
-      <div class="row" style="justify-content:space-between"><b>Cola (<span id="cnt">0</span>)</b>
+      <div class="row">🔊 <input id="vol" type="range" min="0" max="100" value="50"> <span id="vv" class="muted">50</span></div>
+      <div id="ytWrap"><div id="ytPlayer"></div></div>
+      <div class="row" style="justify-content:space-between; margin-top:12px"><b>Cola (<span id="cnt">0</span>)</b>
         <button class="ghost sm" id="bClear">Vaciar</button></div>
       <div id="queue"></div>
     </section>
@@ -84,6 +86,10 @@
       </div>
       <label>Canciones prohibidas (IDs de video separados por coma)</label>
       <input type="text" id="fBlack" placeholder="dQw4w9WgXcQ, ...">
+      <div class="two">
+        <div><label>Twitch Client ID (opcional para botón OAuth)</label><input type="text" id="fClientId" placeholder="ygwqfi6shcryy4yea779sfoq5cvkdz"></div>
+        <div><label>YouTube Data API Key (opcional)</label><input type="password" id="fYtKey" placeholder="Opcional, mejora búsqueda"></div>
+      </div>
       <div class="row"><button id="bSave">Guardar ajustes</button></div>
     </section>
 
@@ -93,116 +99,220 @@
       <div class="row"><a href="overlays.html" target="_blank"><button>🎨 Abrir la galería de overlays</button></a></div>
       <p class="muted">Ahí ves cómo se ve cada diseño (58 en total), eliges tus favoritos con ⭐ y copias las direcciones y tamaños para OBS.</p>
       <p class="muted">"Ver" abre una vista de prueba con datos de ejemplo. Cambia los colores agregando <code>?theme=neon</code>, <code>?theme=sunny</code> o <code>?theme=mint</code> al final de la dirección.</p>
-      <p class="muted">Para que se escuche la música en el stream, agrega en OBS una fuente <b>Captura de audio de aplicación</b> y elige Pear Desktop.</p>
+      <p class="muted"><b>Importante (versión web / GitHub):</b> Abre este panel como <b>Panel de navegador personalizado</b> dentro de OBS (o en el mismo navegador donde tengas los overlays) para que se sincronicen en vivo sin servidor local.</p>
     </section>
 
     <section class="card">
       <h2>Probar búsqueda</h2>
-      <div class="row"><input type="text" id="sq" placeholder="nombre de canción o link"><button id="bSearch" class="sm">Buscar</button></div>
+      <div class="row"><input type="text" id="sq" placeholder="nombre de canción o link" style="flex:1"><button id="bSearch" class="sm">Buscar</button></div>
       <div id="sres"></div>
     </section>
   </div>
 </div>
 <div id="toast"></div>
 
+<script src="app-twitch.js"></script>
+<script src="app-youtube.js"></script>
+<script src="app-core.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-let busyLogin = false, formLoaded = false;
+const CFG_KEY = 'sr-pear:config';
+const STATE_KEY = 'sr-pear:state';
 
-async function api(path, method = 'GET', body) {
-  const r = await fetch(path, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
-  return r.json();
+const DEFAULTS = {
+  twitch: { clientId: 'ygwqfi6shcryy4yea779sfoq5cvkdz', login: '', channel: '', accessToken: '', expiresAt: 0 },
+  options: { prefix: '!', maxDuration: 420, maxPerUser: 3, maxQueue: 50, cooldown: 10, noRepeatMinutes: 20, blacklist: [], ytApiKey: '' }
+};
+
+function loadConfig() {
+  const base = structuredClone(DEFAULTS);
+  try {
+    const saved = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
+    if (saved) {
+      Object.assign(base.twitch, saved.twitch || {});
+      Object.assign(base.options, saved.options || {});
+    }
+  } catch {}
+  return base;
 }
+
+const cfg = loadConfig();
+const persist = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch {} };
+
+const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('sr-pear') : null;
+const broadcast = msg => {
+  if (bc) bc.postMessage(msg);
+  if (msg.type === 'state') {
+    try { localStorage.setItem(STATE_KEY, JSON.stringify(msg)); } catch {}
+  }
+};
+
 function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; setTimeout(() => (e.style.display = 'none'), 2200); }
 const fmt = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
 
-function renderStatus(s) {
-  $('dotPear').className = 'dot' + (s.pear ? ' ok' : '');
-  $('pearTxt').textContent = s.pear ? 'conectado' : 'no responde: abre la app y activa "Servidor API"';
-  const t = s.twitch;
-  const map = { connected: ['ok', 'conectado como ' + t.login + ' (canal: ' + t.channel + ')'], connecting: ['wait', 'conectando…'],
-    needs_login: ['', 'sin iniciar sesión'], disconnected: ['', t.login ? 'desconectado, reintentando…' : 'sin iniciar sesión'] };
-  const m = map[t.status] || ['', t.status];
-  $('dotTw').className = 'dot ' + m[0]; $('twTxt').textContent = m[1];
-  $('btnLogout').hidden = !t.login;
-  $('btnLogin').textContent = t.login ? 'Cambiar de cuenta' : 'Conectar con Twitch';
+let core = null;
+const twitch = new TwitchClient(cfg, persist);
+const player = new YouTubeService.YouTubePlayer('ytPlayer', {
+  onReady: () => {
+    $('dotYt').className = 'dot ok';
+    $('ytTxt').textContent = 'listo';
+  },
+  onEnded: () => core && core.playNext(),
+  onError: () => {
+    toast('Video no reproducible, saltando…');
+    core && core.playNext();
+  }
+});
 
-  const box = $('loginBox');
-  if (t.pending) {
-    box.hidden = false; box.textContent = '';
-    const a = document.createElement('div'); a.textContent = 'Autoriza en la pestaña de Twitch que se abrió. Si te pide un código:';
-    const c = document.createElement('div'); c.className = 'code'; c.textContent = t.pending.userCode;
-    const l = document.createElement('a'); l.href = t.pending.uri; l.target = '_blank'; l.style.color = 'var(--accent)'; l.textContent = 'Abrir página de autorización';
-    box.append(a, c, l);
-  } else { box.hidden = true; }
+core = createSongRequestCore({ cfg, yt: YouTubeService, player, twitch, broadcast });
+twitch.on('message', m => core.handleChat(m));
+twitch.on('status', () => renderUI());
 
-  const st = s.state;
+function renderUI() {
+  const t = cfg.twitch;
+  const map = {
+    connected: ['ok', 'conectado como ' + t.login + ' (canal: ' + (t.channel || t.login) + ')'],
+    connecting: ['wait', 'conectando…'],
+    needs_login: ['', 'sin iniciar sesión'],
+    disconnected: ['', t.login ? 'desconectado, reintentando…' : 'sin iniciar sesión']
+  };
+  const m = map[twitch.status] || ['', twitch.status];
+  $('dotTw').className = 'dot ' + m[0];
+  $('twTxt').textContent = m[1];
+  $('btnLogout').hidden = !t.accessToken;
+  $('btnLogin').textContent = t.accessToken ? 'Cambiar de cuenta' : 'Conectar con Twitch';
+
+  const st = core.state;
   const now = $('now'); now.textContent = '';
   const b = document.createElement('b');
-  b.textContent = st.current ? (st.paused ? '⏸ ' : '▶ ') + st.current.title + (st.current.fromPlaylist ? '' : '  (pedida por ' + st.current.requester + ')') : 'Nada sonando';
+  b.textContent = st.current
+    ? (st.paused ? '⏸ ' : '▶ ') + st.current.title + (st.current.requester ? '  (pedida por ' + st.current.requester + ')' : '')
+    : 'Nada sonando';
   now.appendChild(b);
-  if (document.activeElement !== $('vol')) { $('vol').value = st.volume; $('vv').textContent = st.volume; }
+
+  if (document.activeElement !== $('vol')) {
+    $('vol').value = st.volume;
+    $('vv').textContent = st.volume;
+  }
+
   $('cnt').textContent = st.queue.length;
   const q = $('queue'); q.textContent = '';
   st.queue.forEach((song, i) => {
     const row = document.createElement('div'); row.className = 'q';
-    const sp = document.createElement('span'); sp.textContent = (i + 1) + '. ' + song.title + ' — ' + song.requester + (song.duration ? ' (' + fmt(song.duration) + ')' : '');
+    const sp = document.createElement('span');
+    sp.textContent = (i + 1) + '. ' + song.title + ' — ' + song.requester + (song.duration ? ' (' + fmt(song.duration) + ')' : '');
     const x = document.createElement('button'); x.className = 'ghost sm'; x.textContent = '✕';
-    x.onclick = async () => { const r = await api('/api/control', 'POST', { action: 'remove', index: i }); if (!r.ok) toast(r.error); };
+    x.onclick = async () => { const r = await core.control('remove', 0, i); if (!r.ok) toast(r.error); renderUI(); };
     row.append(sp, x); q.appendChild(row);
   });
-
-  if (!formLoaded) {
-    formLoaded = true;
-    const o = s.config.options;
-    $('fChannel').value = s.config.channel; $('fPrefix').value = o.prefix; $('fDur').value = Math.round(o.maxDuration / 60);
-    $('fPer').value = o.maxPerUser; $('fMax').value = o.maxQueue; $('fCool').value = o.cooldown; $('fNoRep').value = o.noRepeatMinutes; $('fBlack').value = (o.blacklist || []).join(', ');
-  }
-  renderOverlays(s.port);
 }
 
-const isLocal = /^(localhost|127\.0\.0\.1)(:|$)/.test(location.host);
-async function refresh() { if (!isLocal) return; try { renderStatus(await api('/api/status')); } catch {} }
-if (isLocal) { setInterval(refresh, 1500); refresh(); }
-else { $('pagesBanner').hidden = false; $('pearTxt').textContent = 'solo disponible en local'; $('twTxt').textContent = 'solo disponible en local'; $('btnLogin').disabled = true; }
+function loadForm() {
+  const o = cfg.options;
+  $('fChannel').value = cfg.twitch.channel || cfg.twitch.login || '';
+  $('fPrefix').value = o.prefix;
+  $('fDur').value = Math.round(o.maxDuration / 60);
+  $('fPer').value = o.maxPerUser;
+  $('fMax').value = o.maxQueue;
+  $('fCool').value = o.cooldown;
+  $('fNoRep').value = o.noRepeatMinutes;
+  $('fBlack').value = (o.blacklist || []).join(', ');
+  $('fClientId').value = cfg.twitch.clientId || '';
+  $('fYtKey').value = o.ytApiKey || '';
+}
 
-$('btnLogin').onclick = async () => {
-  const r = await api('/api/twitch/login', 'POST');
-  if (r.error) return toast(r.error);
-  window.open(r.uri, '_blank'); refresh();
+$('btnLogin').onclick = () => {
+  location.href = twitch.getAuthorizeUrl();
 };
-$('btnLogout').onclick = async () => { await api('/api/twitch/logout', 'POST'); refresh(); };
-$('bSkip').onclick = () => api('/api/control', 'POST', { action: 'skip' });
-$('bPause').onclick = () => api('/api/control', 'POST', { action: 'pause' });
-$('bClear').onclick = () => { if (confirm('¿Vaciar la cola?')) api('/api/control', 'POST', { action: 'clear' }); };
+$('btnTokenToggle').onclick = () => {
+  $('loginBox').hidden = !$('loginBox').hidden;
+};
+$('btnSaveToken').onclick = async () => {
+  try {
+    await twitch.loginWithToken($('fToken').value);
+    $('fToken').value = '';
+    $('loginBox').hidden = true;
+    loadForm();
+    renderUI();
+    toast('Twitch conectado');
+  } catch (e) {
+    toast(e.message || 'Token inválido');
+  }
+};
+$('btnLogout').onclick = () => { twitch.logout(); renderUI(); };
+
+$('bSkip').onclick = async () => { await core.control('skip'); renderUI(); };
+$('bPause').onclick = async () => { await core.control('pause'); renderUI(); };
+$('bClear').onclick = async () => { if (confirm('¿Vaciar la cola?')) { await core.control('clear'); renderUI(); } };
 $('vol').oninput = () => ($('vv').textContent = $('vol').value);
-$('vol').onchange = () => api('/api/control', 'POST', { action: 'volume', value: $('vol').value });
-$('bSave').onclick = async () => {
-  const r = await api('/api/config', 'POST', {
-    channel: $('fChannel').value,
-    options: {
-      prefix: $('fPrefix').value, maxDuration: (+$('fDur').value || 7) * 60, maxPerUser: $('fPer').value,
-      maxQueue: $('fMax').value, cooldown: $('fCool').value, noRepeatMinutes: $('fNoRep').value,
-      blacklist: $('fBlack').value.split(',')
-    }
-  });
-  toast(r.ok ? 'Ajustes guardados' : 'No se pudo guardar');
+$('vol').onchange = async () => { await core.control('volume', $('vol').value); renderUI(); };
+
+$('bSave').onclick = () => {
+  const o = cfg.options;
+  const num = (v, min, max, def) => { v = Math.round(+v); return Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : def; };
+  const pref = $('fPrefix').value.trim();
+  if (pref) o.prefix = pref.slice(0, 3);
+  o.maxDuration = num((+$('fDur').value || 7) * 60, 30, 7200, o.maxDuration);
+  o.maxPerUser = num($('fPer').value, 1, 50, o.maxPerUser);
+  o.maxQueue = num($('fMax').value, 1, 500, o.maxQueue);
+  o.cooldown = num($('fCool').value, 0, 600, o.cooldown);
+  o.noRepeatMinutes = num($('fNoRep').value, 0, 1440, o.noRepeatMinutes);
+  o.blacklist = $('fBlack').value.split(',').map(s => s.trim()).filter(Boolean).slice(0, 500);
+  o.ytApiKey = $('fYtKey').value.trim();
+  const cid = $('fClientId').value.trim();
+  if (cid) cfg.twitch.clientId = cid;
+
+  const ch = $('fChannel').value.trim().toLowerCase().replace(/^#/, '');
+  if (/^[a-z0-9_]{1,25}$/.test(ch) && ch !== cfg.twitch.channel) {
+    cfg.twitch.channel = ch;
+    if (cfg.twitch.accessToken) twitch.connect();
+  }
+  persist();
+  renderUI();
+  toast('Ajustes guardados');
 };
-function renderOverlays() {}
+
 $('bSearch').onclick = async () => {
   const q = $('sq').value.trim(); if (!q) return;
   const box = $('sres'); box.textContent = 'Buscando…';
-  const r = await api('/api/search?q=' + encodeURIComponent(q));
-  box.textContent = '';
-  if (r.error) { box.textContent = 'Error: ' + r.error; return; }
-  if (!r.results.length) { box.textContent = 'Sin resultados (la respuesta de la búsqueda no se pudo leer).'; return; }
-  r.results.forEach(s => {
-    const d = document.createElement('div'); d.className = 'res';
-    d.textContent = s.title + ' — ' + (s.artist || '?') + ' · ' + (s.duration ? fmt(s.duration) : '?') + ' · ' + s.id;
-    box.appendChild(d);
-  });
+  try {
+    const id = YouTubeService.extractId(q);
+    const results = id ? [await YouTubeService.resolve(q, cfg.options.ytApiKey)] : await YouTubeService.search(q, cfg.options.ytApiKey);
+    const list = (results || []).filter(Boolean).slice(0, 8);
+    box.textContent = '';
+    if (!list.length) { box.textContent = 'Sin resultados.'; return; }
+    list.forEach(s => {
+      const d = document.createElement('div'); d.className = 'res';
+      const sp = document.createElement('span');
+      sp.textContent = s.title + ' — ' + (s.artist || '?') + ' · ' + (s.duration ? fmt(s.duration) : '?') + ' · ' + s.id;
+      const addBtn = document.createElement('button'); addBtn.className = 'ghost sm'; addBtn.textContent = '+ Cola';
+      addBtn.onclick = async () => {
+        await core.requestSong(s.id, cfg.twitch.login || 'streamer', cfg.twitch.login || 'streamer', true);
+        renderUI();
+      };
+      d.append(sp, addBtn);
+      box.appendChild(d);
+    });
+  } catch (e) {
+    box.textContent = 'Error: ' + e.message;
+  }
 };
 $('sq').addEventListener('keydown', e => { if (e.key === 'Enter') $('bSearch').click(); });
+
+setInterval(renderUI, 1000);
+loadForm();
+core.start();
+renderUI();
+
+(async () => {
+  try {
+    const ok = await twitch.handleRedirectHash();
+    if (ok) { loadForm(); renderUI(); toast('Twitch conectado'); return; }
+  } catch (e) {
+    toast(e.message || 'Error al conectar con Twitch');
+  }
+  if (cfg.twitch.accessToken) twitch.connect();
+})();
 </script>
 </body>
 </html>
