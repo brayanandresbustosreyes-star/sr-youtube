@@ -142,15 +142,31 @@ const Glass = (() => {
     { id: 'g5', title: 'gods', artist: 'League of Legends, NewJeans', requester: 'Dani', duration: 220, thumb: art('#e0485f', '#2a0a12', 'face') }
   ];
   function start(h) { demoMode ? runDemo(h) : connect(h); }
+  function showHint(msg, autoHideMs) {
+    let el = document.getElementById('sr-hint');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'sr-hint';
+      el.style.cssText = 'position:fixed;left:12px;top:12px;z-index:9999;background:rgba(20,18,31,.88);color:#f2f0ff;border:1px solid rgba(255,79,163,.6);border-radius:10px;padding:8px 12px;font:600 13px/1.35 system-ui,Segoe UI,sans-serif;pointer-events:none;transition:opacity .4s';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.opacity = '1';
+    clearTimeout(el._t);
+    if (autoHideMs) el._t = setTimeout(() => { el.style.opacity = '0'; }, autoHideMs);
+  }
+
   function connect(h) {
     const dispatch = m => {
       if (!m) return;
+      if (m.type === 'state' && m.current) showHint('', 1);
       if (m.type === 'state' && h.state) h.state(m);
       else if (m.type === 'progress' && h.progress) h.progress(m);
     };
+    let hasState = false;
     try {
       const saved = JSON.parse(localStorage.getItem('sr-pear:state') || 'null');
-      if (saved) setTimeout(() => dispatch(saved), 50);
+      if (saved) { hasState = !!saved.current; setTimeout(() => dispatch(saved), 50); }
     } catch {}
     if (typeof BroadcastChannel !== 'undefined') {
       const ch = new BroadcastChannel('sr-pear');
@@ -163,7 +179,14 @@ const Glass = (() => {
     });
     const room = params.get('room') || (() => { try { return localStorage.getItem('sr-pear:room'); } catch { return ''; } })();
     if (room) {
-      const startRelay = () => window.SrSync && window.SrSync.createRelay({ room, onMessage: dispatch });
+      const startRelay = () => window.SrSync && window.SrSync.createRelay({
+        room,
+        onMessage: dispatch,
+        onStatus: s => {
+          if (s === 'connected' && !hasState) showHint('🟢 Conectado (sala ' + room + ') · Esperando canción…', 4500);
+          else if (s === 'error' || s === 'disconnected') showHint('🔴 Reconectando sincronización OBS…', 0);
+        }
+      });
       if (window.SrSync) startRelay();
       else {
         const s = document.createElement('script');
@@ -171,6 +194,8 @@ const Glass = (() => {
         s.onload = startRelay;
         document.head.appendChild(s);
       }
+    } else if (!hasState) {
+      showHint('⚠ Falta ?room=... en la URL (copia el enlace desde "Usar este overlay")', 0);
     }
   }
   function runDemo(h) {

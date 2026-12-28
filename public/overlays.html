@@ -146,7 +146,16 @@ const THEMES = [['', 'Pop'], ['neon', 'Neón'], ['sunny', 'Soleado'], ['mint', '
 const BGS = [['dark', 'Oscuro'], ['light', 'Claro'], ['check', 'Cuadros']];
 
 const base = location.protocol.startsWith('http') ? location.href.replace(/[^/]*([?#].*)?$/, '').replace(/\/$/, '') : 'http://localhost:3000';
-const room = new URLSearchParams(location.search).get('room') || (() => { try { return localStorage.getItem('sr-pear:room') || ''; } catch { return ''; } })();
+const room = new URLSearchParams(location.search).get('room') || (() => {
+  try {
+    let r = localStorage.getItem('sr-pear:room');
+    if (!r) {
+      r = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
+      localStorage.setItem('sr-pear:room', r);
+    }
+    return r;
+  } catch { return ''; }
+})();
 let theme = '', bg = 'dark', cat = 'all', live = false;
 let favs = []; try { favs = JSON.parse(localStorage.getItem('sr-fav') || '[]'); } catch {}
 const saveFavs = () => { try { localStorage.setItem('sr-fav', JSON.stringify(favs)); } catch {} };
