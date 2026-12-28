@@ -143,13 +143,14 @@ const THEMES = [['', 'Pop'], ['neon', 'Neón'], ['sunny', 'Soleado'], ['mint', '
 const BGS = [['dark', 'Oscuro'], ['light', 'Claro'], ['check', 'Cuadros']];
 
 const base = location.protocol.startsWith('http') ? location.href.replace(/[^/]*([?#].*)?$/, '').replace(/\/$/, '') : 'http://localhost:3000';
+const room = new URLSearchParams(location.search).get('room') || (() => { try { return localStorage.getItem('sr-pear:room') || ''; } catch { return ''; } })();
 let theme = '', bg = 'dark', cat = 'all', live = false;
 let favs = []; try { favs = JSON.parse(localStorage.getItem('sr-fav') || '[]'); } catch {}
 const saveFavs = () => { try { localStorage.setItem('sr-fav', JSON.stringify(favs)); } catch {} };
 
 function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; setTimeout(() => (e.style.display = 'none'), 2000); }
 const q = extra => { const p = []; if (extra) p.push(extra); if (theme) p.push('theme=' + theme); return p.length ? '?' + p.join('&') : ''; };
-const realUrl = o => base + '/' + o[2] + q('');
+const realUrl = o => base + '/' + o[2] + q(room ? 'room=' + encodeURIComponent(room) : '');
 const previewSrc = o => o[2] + q(live ? '' : 'demo');
 const sizeOf = o => o[6] || (o[3] + ' × ' + o[4]);
 function copy(text) {

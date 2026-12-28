@@ -42,6 +42,7 @@
     <section class="card">
       <h2>Estado</h2>
       <div class="row"><span class="dot" id="dotYt"></span><b>Reproductor YouTube</b> <span class="muted" id="ytTxt">cargando…</span></div>
+      <div class="row"><span class="dot" id="dotSync"></span><b>Sincronización OBS</b> <span class="muted" id="syncTxt">conectando…</span></div>
       <div class="row"><span class="dot" id="dotTw"></span><b>Twitch</b> <span class="muted" id="twTxt"></span></div>
       <div class="row">
         <button id="btnLogin">Conectar con Twitch</button>
@@ -96,10 +97,13 @@
     <section class="card">
       <h2>Overlays para OBS</h2>
       <p class="muted">En OBS: Fuentes → + → Navegador. Pega la dirección y el tamaño.</p>
-      <div class="row"><a href="overlays.html" target="_blank"><button>🎨 Abrir la galería de overlays</button></a></div>
+      <div class="row">
+        <a id="lnkOverlays" href="overlays.html" target="_blank"><button>🎨 Abrir la galería de overlays</button></a>
+        <button id="bTestOverlay" class="ghost sm">🧪 Probar overlay en OBS</button>
+      </div>
       <p class="muted">Ahí ves cómo se ve cada diseño (58 en total), eliges tus favoritos con ⭐ y copias las direcciones y tamaños para OBS.</p>
       <p class="muted">"Ver" abre una vista de prueba con datos de ejemplo. Cambia los colores agregando <code>?theme=neon</code>, <code>?theme=sunny</code> o <code>?theme=mint</code> al final de la dirección.</p>
-      <p class="muted"><b>Importante (versión web / GitHub):</b> Abre este panel como <b>Panel de navegador personalizado</b> dentro de OBS (o en el mismo navegador donde tengas los overlays) para que se sincronicen en vivo sin servidor local.</p>
+      <p class="muted"><b>Nota:</b> Las direcciones copiadas desde la galería ya incluyen tu código de sala (<code>?room=…</code>) para sincronizar con OBS desde cualquier navegador.</p>
     </section>
 
     <section class="card">
@@ -111,6 +115,7 @@
 </div>
 <div id="toast"></div>
 
+<script src="app-sync.js"></script>
 <script src="app-twitch.js"></script>
 <script src="app-youtube.js"></script>
 <script src="app-core.js"></script>
@@ -139,9 +144,21 @@ function loadConfig() {
 const cfg = loadConfig();
 const persist = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch {} };
 
+const room = SrSync.getRoom();
+if (room) $('lnkOverlays').href = 'overlays.html?room=' + encodeURIComponent(room);
+
+const relay = SrSync.createRelay({
+  room,
+  onStatus: s => {
+    $('dotSync').className = 'dot' + (s === 'connected' ? ' ok' : s === 'connecting' ? ' wait' : '');
+    $('syncTxt').textContent = s === 'connected' ? 'conectado (sala ' + room + ')' : s === 'connecting' ? 'conectando…' : 'reconectando…';
+  }
+});
+
 const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('sr-pear') : null;
 const broadcast = msg => {
   if (bc) bc.postMessage(msg);
+  if (relay) relay.publish(msg);
   if (msg.type === 'state') {
     try { localStorage.setItem(STATE_KEY, JSON.stringify(msg)); } catch {}
   }
@@ -298,6 +315,21 @@ $('bSearch').onclick = async () => {
   }
 };
 $('sq').addEventListener('keydown', e => { if (e.key === 'Enter') $('bSearch').click(); });
+
+$('bTestOverlay').onclick = () => {
+  const demoSong = {
+    id: 'dQw4w9WgXcQ',
+    title: 'Prueba de Overlay en OBS',
+    artist: 'Song Request',
+    requester: cfg.twitch.login || 'Streamer',
+    duration: 180,
+    thumb: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/mqdefault.jpg'
+  };
+  broadcast({ type: 'state', current: demoSong, paused: false, volume: core.state.volume, queue: core.state.queue });
+  broadcast({ type: 'progress', id: demoSong.id, t: 35, d: 180 });
+  broadcast({ type: 'added', song: demoSong, position: 1 });
+  toast('Prueba enviada a los overlays');
+};
 
 setInterval(renderUI, 1000);
 loadForm();

@@ -48,6 +48,17 @@ const Rhythm = (() => {
         try { dispatch(JSON.parse(e.newValue)); } catch {}
       }
     });
+    const room = params.get('room') || (() => { try { return localStorage.getItem('sr-pear:room'); } catch { return ''; } })();
+    if (room) {
+      const startRelay = () => window.SrSync && window.SrSync.createRelay({ room, onMessage: dispatch });
+      if (window.SrSync) startRelay();
+      else {
+        const s = document.createElement('script');
+        s.src = 'app-sync.js';
+        s.onload = startRelay;
+        document.head.appendChild(s);
+      }
+    }
   }
 
   function runDemo(h) {
