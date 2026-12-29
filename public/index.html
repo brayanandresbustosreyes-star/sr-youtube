@@ -288,7 +288,7 @@ $('bSave').onclick = () => {
   const o = cfg.options;
   const num = (v, min, max, def) => { v = Math.round(+v); return Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : def; };
   const pref = $('fPrefix').value.trim();
-  if (pref) o.prefix = pref.slice(0, 3);
+  if (pref) o.prefix = pref.slice(0, 8);
   o.maxDuration = num((+$('fDur').value || 7) * 60, 30, 7200, o.maxDuration);
   o.maxPerUser = num($('fPer').value, 1, 50, o.maxPerUser);
   o.maxQueue = num($('fMax').value, 1, 500, o.maxQueue);

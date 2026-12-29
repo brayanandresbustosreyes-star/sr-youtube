@@ -150,12 +150,16 @@
       const o = opt();
       if (!text.startsWith(o.prefix)) return;
       log(`Chat @${user}: ${text}`);
-      const [c, ...rest] = text.slice(o.prefix.length).trim().split(/\s+/);
+      const restText = text.slice(o.prefix.length);
+      if (o.prefix.length > 1 && /[a-z]/i.test(o.prefix) && (!restText || /^\s/.test(restText))) {
+        return await requestSong(restText.trim(), user, login, isMod);
+      }
+      const [c, ...rest] = restText.trim().split(/\s+/);
       const cmd = (c || '').toLowerCase();
       const arg = rest.join(' ').trim();
       try {
         switch (cmd) {
-          case 'sr': case 'pedir':
+          case 'sr': case 'pedir': case 'mb':
             return await requestSong(arg, user, login, isMod);
           case 'skip': case 'saltar':
             if (!isMod) return;
