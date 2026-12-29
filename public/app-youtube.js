@@ -1,14 +1,10 @@
 // Búsqueda de YouTube sin servidor + Reproductor IFrame integrado
 (() => {
   const PIPED_INSTANCES = [
-    'https://pipedapi.kavin.rocks',
-    'https://pipedapi.r4fo.com',
-    'https://api.piped.private.coffee'
+    'https://api.piped.private.coffee',
+    'https://pipedapi.kavin.rocks'
   ];
-  const INVIDIOUS_INSTANCES = [
-    'https://inv.nadeko.net',
-    'https://yewtu.be'
-  ];
+  const INVIDIOUS_INSTANCES = [];
 
   function extractId(t) {
     const m = String(t).match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{11})/);
@@ -182,7 +178,7 @@
       this.player = new YT.Player(this.elementId, {
         height: '180',
         width: '100%',
-        playerVars: { autoplay: 1, controls: 1, rel: 0, modestbranding: 1 },
+        playerVars: { autoplay: 1, controls: 1, rel: 0, modestbranding: 1, origin: location.origin },
         events: {
           onReady: () => {
             this.ready = true;
@@ -191,6 +187,7 @@
               const id = this.pendingId;
               this.pendingId = null;
               this.player.loadVideoById(id);
+              this.player.playVideo();
             }
             this.handlers.onReady && this.handlers.onReady();
           },
@@ -211,6 +208,7 @@
         return;
       }
       this.player.loadVideoById(videoId);
+      if (this.player.playVideo) this.player.playVideo();
     }
 
     stop() {

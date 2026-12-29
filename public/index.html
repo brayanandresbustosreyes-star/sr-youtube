@@ -57,6 +57,7 @@
         </div>
       </div>
       <p class="muted">Inicia sesión con la cuenta que escribirá en el chat (la tuya o una cuenta de bot).</p>
+      <div id="logBox" class="muted" style="margin-top:8px;max-height:92px;overflow:auto;font-size:12px;border-top:1px solid var(--line);padding-top:6px"></div>
     </section>
 
     <section class="card">
@@ -161,8 +162,18 @@ const broadcast = msg => {
   if (relay) relay.publish(msg);
   if (msg.type === 'state') {
     try { localStorage.setItem(STATE_KEY, JSON.stringify(msg)); } catch {}
+    if (typeof renderUI === 'function') renderUI();
   }
 };
+
+function addLog(t) {
+  const box = $('logBox');
+  if (!box) return;
+  const d = document.createElement('div');
+  d.textContent = new Date().toLocaleTimeString().slice(0, 5) + ' · ' + t;
+  box.prepend(d);
+  while (box.children.length > 8) box.lastChild.remove();
+}
 
 function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; setTimeout(() => (e.style.display = 'none'), 2200); }
 const fmt = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
@@ -181,9 +192,9 @@ const player = new YouTubeService.YouTubePlayer('ytPlayer', {
   }
 });
 
-core = createSongRequestCore({ cfg, yt: YouTubeService, player, twitch, broadcast });
+core = createSongRequestCore({ cfg, yt: YouTubeService, player, twitch, broadcast, onLog: addLog });
 twitch.on('message', m => core.handleChat(m));
-twitch.on('status', () => renderUI());
+twitch.on('status', s => { addLog('Twitch: ' + s + (cfg.twitch.channel ? ' (#' + cfg.twitch.channel + ')' : '')); renderUI(); });
 
 function renderUI() {
   const t = cfg.twitch;

@@ -3,14 +3,15 @@
   const QKEY = 'sr-pear:queue';
   const fmt = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 
-  function createCore({ cfg, yt, player, twitch, broadcast }) {
+  function createCore({ cfg, yt, player, twitch, broadcast, onLog }) {
     const state = { current: null, queue: [], volume: 50, paused: false };
     try { state.queue = JSON.parse(localStorage.getItem(QKEY) || 'null')?.queue || []; } catch {}
 
     const cooldowns = new Map();
     const recent = new Map();
     const opt = () => cfg.options;
-    const say = m => twitch.say(m);
+    const log = m => { if (onLog) onLog(m); };
+    const say = m => { log('Bot: ' + m); twitch.say(m); };
     const save = () => { try { localStorage.setItem(QKEY, JSON.stringify({ queue: state.queue })); } catch {} };
     const sendState = () => broadcast({ type: 'state', ...state });
 
@@ -106,7 +107,13 @@
         return say(`@${user} las playlists no se pueden pedir, manda el link de una canción.`);
       }
 
-      const song = await yt.resolve(arg, o.ytApiKey);
+      let song = null;
+      try {
+        song = await yt.resolve(arg, o.ytApiKey);
+      } catch (e) {
+        log('Error buscando "' + arg + '": ' + e.message);
+        return say(`@${user} no pude buscar la canción (${e.message}).`);
+      }
       if (!song) return say(`@${user} no encontré esa canción.`);
       if ((o.blacklist || []).includes(song.id)) return say(`@${user} esa canción no está permitida.`);
       if (!isMod && song.duration && song.duration > o.maxDuration) {
@@ -142,6 +149,7 @@
     async function handleChat({ user, login, text, isMod }) {
       const o = opt();
       if (!text.startsWith(o.prefix)) return;
+      log(`Chat @${user}: ${text}`);
       const [c, ...rest] = text.slice(o.prefix.length).trim().split(/\s+/);
       const cmd = (c || '').toLowerCase();
       const arg = rest.join(' ').trim();
