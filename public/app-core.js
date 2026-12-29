@@ -1,12 +1,14 @@
-// Cola de pedidos, reproducción en YouTube y comandos del chat (100% navegador)
+// Cola de pedidos, sincronización con Pear Desktop y comandos del chat (100% navegador)
 (() => {
   const QKEY = 'sr-pear:queue';
   const fmt = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 
-  function createCore({ cfg, yt, player, twitch, broadcast, onLog }) {
+  function createCore({ cfg, pear, twitch, broadcast, onLog }) {
     const state = { current: null, queue: [], volume: 50, paused: false };
     try { state.queue = JSON.parse(localStorage.getItem(QKEY) || 'null')?.queue || []; } catch {}
 
+    let pearOnline = false, lastVideoId = null, insertedId = null;
+    let inserting = false, ticking = false, n = 0;
     const cooldowns = new Map();
     const recent = new Map();
     const opt = () => cfg.options;
@@ -15,86 +17,125 @@
     const save = () => { try { localStorage.setItem(QKEY, JSON.stringify({ queue: state.queue })); } catch {} };
     const sendState = () => broadcast({ type: 'state', ...state });
 
-    function playNext() {
-      if (!state.queue.length) {
-        state.current = null;
-        state.paused = false;
-        player.stop();
-        save();
-        sendState();
-        return;
-      }
-      const next = state.queue.shift();
-      state.current = next;
-      state.paused = false;
-      recent.set(next.id, Date.now());
-      player.loadAndPlay(next.id);
-      save();
-      sendState();
+    async function syncPearQueue() {
+      if (inserting || insertedId || !state.queue.length || !lastVideoId) return;
+      inserting = true;
+      const next = state.queue[0];
+      try {
+        const r = await pear.request('POST', '/api/v1/queue', { videoId: next.id, insertPosition: 'INSERT_AFTER_CURRENT_VIDEO' });
+        if (r.status < 300) insertedId = next.id;
+      } catch (e) { log('Pear: ' + e.message); }
+      inserting = false;
     }
 
-    function tick() {
-      if (!state.current) return;
-      const snap = player.getSnapshot();
-      if (!snap.ready) return;
-
-      let changed = false;
-      if (snap.videoId === state.current.id) {
-        if (snap.title && (!state.current.title || state.current.title.startsWith('YouTube ('))) {
-          state.current.title = snap.title;
-          changed = true;
-        }
-        if (snap.artist && !state.current.artist) {
-          state.current.artist = snap.artist;
-          changed = true;
-        }
-        if (snap.duration && !state.current.duration) {
-          state.current.duration = Math.round(snap.duration);
-          changed = true;
-        }
-      }
-      if (state.paused !== snap.paused) {
-        state.paused = snap.paused;
-        changed = true;
-      }
-      if (changed) sendState();
-
-      broadcast({
-        type: 'progress',
-        id: state.current.id,
-        t: snap.elapsed || 0,
-        d: snap.duration || state.current.duration || 0
+    function queueItems(json) {
+      const arr = Array.isArray(json) ? json : (json && (json.items || (json.queue && json.queue.items))) || [];
+      return arr.map((it, index) => {
+        let id = null, selected = false;
+        (function find(n) {
+          if (!n || typeof n !== 'object' || id) return;
+          if (n.playlistPanelVideoRenderer) { id = n.playlistPanelVideoRenderer.videoId; selected = !!n.playlistPanelVideoRenderer.selected; return; }
+          for (const k of Object.keys(n)) find(n[k]);
+        })(it);
+        return { index, id, selected };
       });
     }
 
-    async function control(action, value, index) {
-      if (action === 'skip') {
-        playNext();
-      } else if (action === 'pause') {
-        if (!state.current) return { ok: false, error: 'No hay nada sonando' };
-        state.paused = player.togglePause();
-        sendState();
-      } else if (action === 'volume') {
-        state.volume = Math.max(0, Math.min(100, Math.round(+value || 0)));
-        player.setVolume(state.volume);
-        sendState();
-      } else if (action === 'remove') {
-        const s = state.queue[index];
-        if (!s) return { ok: false, error: 'No existe' };
-        state.queue.splice(index, 1);
-        save();
-        sendState();
-      } else if (action === 'clear') {
-        state.queue = [];
-        save();
-        sendState();
+    async function removePlayed(videoId) {
+      try {
+        const r = await pear.request('GET', '/api/v1/queue');
+        if (r.status !== 200) return;
+        const items = queueItems(r.json);
+        if (!items.length) return;
+        const sel = items.find(x => x.selected);
+        let cands = items.filter(x => x.id === videoId && !x.selected);
+        if (sel) { cands = cands.filter(x => x.index < sel.index); cands = cands.slice(-1); }
+        else cands = cands.slice(-1);
+        for (const c of cands) await pear.request('DELETE', '/api/v1/queue/' + c.index);
+      } catch (e) { log('Pear: ' + e.message); }
+    }
+
+    async function tick() {
+      if (ticking) return;
+      ticking = true;
+      try {
+        let r = null;
+        try { r = await pear.request('GET', '/api/v1/song'); } catch {}
+        const online = r !== null;
+        if (online !== pearOnline) {
+          pearOnline = online;
+          log(online ? 'Pear Desktop conectado' : 'Pear Desktop desconectado');
+          sendState();
+        }
+        const info = r && r.status === 200 ? r.json : null;
+        if (!info || !info.videoId) {
+          if (state.current) { state.current = null; lastVideoId = null; insertedId = null; sendState(); }
+          return;
+        }
+        const id = info.videoId;
+        if (id !== lastVideoId) {
+          const prev = state.current;
+          lastVideoId = id;
+          const idx = state.queue.findIndex(s => s.id === id);
+          if (idx >= 0) {
+            state.current = state.queue.splice(idx, 1)[0];
+            if (insertedId === id) insertedId = null;
+          } else {
+            insertedId = null;
+            state.current = {
+              id, title: info.title || '', artist: info.artist || '',
+              thumb: info.imageSrc || `https://i.ytimg.com/vi/${id}/mqdefault.jpg`,
+              duration: info.songDuration || 0, requester: '', fromPlaylist: true
+            };
+          }
+          state.paused = !!info.isPaused;
+          if (prev && !prev.fromPlaylist && prev.id !== id) removePlayed(prev.id);
+          if (!state.current.fromPlaylist) recent.set(state.current.id, Date.now());
+          save();
+          sendState();
+        } else if (state.paused !== !!info.isPaused) {
+          state.paused = !!info.isPaused;
+          sendState();
+        }
+        broadcast({ type: 'progress', id, t: info.elapsedSeconds || 0, d: info.songDuration || 0 });
+        if (n++ % 5 === 0) {
+          try {
+            const v = await pear.request('GET', '/api/v1/volume');
+            const val = v.json && (v.json.state ?? v.json.volume);
+            if (v.status === 200 && typeof val === 'number' && val !== state.volume) { state.volume = val; sendState(); }
+          } catch {}
+        }
+        syncPearQueue();
+      } finally {
+        ticking = false;
       }
+    }
+
+    async function control(action, value, index) {
+      try {
+        if (action === 'skip') await pear.request('POST', '/api/v1/next');
+        else if (action === 'pause') await pear.request('POST', '/api/v1/toggle-play');
+        else if (action === 'volume') {
+          state.volume = Math.max(0, Math.min(100, Math.round(+value || 0)));
+          await pear.request('POST', '/api/v1/volume', { volume: state.volume });
+          sendState();
+        } else if (action === 'remove') {
+          const s = state.queue[index];
+          if (!s) return { ok: false, error: 'No existe' };
+          if (s.id === insertedId) return { ok: false, error: 'Esa ya es la siguiente en sonar' };
+          state.queue.splice(index, 1); save(); sendState();
+        } else if (action === 'clear') {
+          state.queue = insertedId ? state.queue.filter(s => s.id === insertedId) : [];
+          save(); sendState();
+        }
+      } catch (e) { return { ok: false, error: e.message }; }
       return { ok: true };
     }
 
     async function requestSong(arg, user, login, isMod) {
       const o = opt();
       if (!arg) return say(`@${user} uso: ${o.prefix}sr <link de YouTube o nombre de la canción>`);
+      if (!pearOnline) return say(`@${user} la app de YouTube Music no está abierta en el PC del streamer.`);
       if (state.queue.length >= o.maxQueue) return say(`@${user} la cola está llena.`);
       if (!isMod) {
         const mine = state.queue.filter(s => s.requester === user).length;
@@ -106,19 +147,16 @@
       if (/[?&]list=|\/playlist/.test(arg) && !/[?&]v=|youtu\.be\//.test(arg)) {
         return say(`@${user} las playlists no se pueden pedir, manda el link de una canción.`);
       }
-
       let song = null;
       try {
-        song = await yt.resolve(arg, o.ytApiKey);
+        song = await pear.resolve(arg);
       } catch (e) {
         log('Error buscando "' + arg + '": ' + e.message);
         return say(`@${user} no pude buscar la canción (${e.message}).`);
       }
       if (!song) return say(`@${user} no encontré esa canción.`);
       if ((o.blacklist || []).includes(song.id)) return say(`@${user} esa canción no está permitida.`);
-      if (!isMod && song.duration && song.duration > o.maxDuration) {
-        return say(`@${user} máximo ${fmt(o.maxDuration)} por canción.`);
-      }
+      if (!isMod && song.duration && song.duration > o.maxDuration) return say(`@${user} máximo ${fmt(o.maxDuration)} por canción.`);
       if ((state.current && state.current.id === song.id) || state.queue.some(s => s.id === song.id)) {
         return say(`@${user} esa canción ya está en la cola.`);
       }
@@ -129,21 +167,13 @@
           return say(`@${user} esa canción ya sonó hace ${Math.max(1, Math.round((Date.now() - t) / 60000))} min, prueba con otra.`);
         }
       }
-
       song.requester = user;
       state.queue.push(song);
       save();
-
-      if (!state.current) {
-        const pos = state.queue.length;
-        broadcast({ type: 'added', song, position: pos });
-        playNext();
-        say(`✅ @${user} agregó "${song.title}" — sonando ahora`);
-      } else {
-        sendState();
-        broadcast({ type: 'added', song, position: state.queue.length });
-        say(`✅ @${user} agregó "${song.title}" — posición #${state.queue.length}`);
-      }
+      sendState();
+      broadcast({ type: 'added', song, position: state.queue.length });
+      syncPearQueue();
+      say(`✅ @${user} agregó "${song.title}" — posición #${state.queue.length}`);
     }
 
     async function handleChat({ user, login, text, isMod }) {
@@ -205,15 +235,11 @@
 
     return {
       state,
-      start() {
-        setInterval(tick, 500);
-        if (!state.current && state.queue.length) playNext();
-        else sendState();
-      },
-      playNext,
+      start() { setInterval(tick, 1000); tick(); },
       control,
       handleChat,
-      requestSong
+      requestSong,
+      pearOnline: () => pearOnline
     };
   }
 

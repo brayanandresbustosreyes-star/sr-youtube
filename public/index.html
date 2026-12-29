@@ -30,18 +30,17 @@
   input[type=range] { flex:1; min-width:140px; }
   .res { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px; padding:6px 0; border-top:1px solid var(--line); }
   .res span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #ytWrap { margin-top:10px; border-radius:10px; overflow:hidden; background:#000; border:1px solid var(--line); min-height:180px; }
   #toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#000c; padding:8px 16px; border-radius:20px; font-size:14px; display:none; z-index:99; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>🎵 Song Request <small>YouTube → Twitch (Web)</small></h1>
+  <h1>🎵 Song Request <small>YouTube Music → Twitch</small></h1>
 
   <div class="grid">
     <section class="card">
       <h2>Estado</h2>
-      <div class="row"><span class="dot" id="dotYt"></span><b>Reproductor YouTube</b> <span class="muted" id="ytTxt">cargando…</span></div>
+      <div class="row"><span class="dot" id="dotPear"></span><b>YouTube Music (Pear Desktop)</b> <span class="muted" id="pearTxt"></span></div>
       <div class="row"><span class="dot" id="dotSync"></span><b>Sincronización OBS</b> <span class="muted" id="syncTxt">conectando…</span></div>
       <div class="row"><span class="dot" id="dotTw"></span><b>Twitch</b> <span class="muted" id="twTxt"></span></div>
       <div class="row">
@@ -50,7 +49,7 @@
         <button id="btnLogout" class="ghost" hidden>Desconectar cuenta</button>
       </div>
       <div class="hint" id="loginBox" hidden>
-        <div class="muted" style="margin-bottom:6px">Pega un token de chat de Twitch (<code>chat:read</code> + <code>chat:edit</code>), por ejemplo desde <a href="https://twitchtokengenerator.com" target="_blank" rel="noopener" style="color:var(--accent)">twitchtokengenerator.com</a>:</div>
+        <div class="muted" style="margin-bottom:6px">Pega un token de chat de Twitch (<code>chat:read</code> + <code>chat:edit</code>), por ejemplo desde <a href="https://twitchtokengenerator.com" target="_blank" rel="noopener" style="color:var(--accent)">twitchtokengenerator.com</a> (Bot Chat Token):</div>
         <div class="row" style="margin:0">
           <input type="password" id="fToken" placeholder="oauth:xxxxxxxx..." style="flex:1">
           <button id="btnSaveToken" class="sm">Conectar</button>
@@ -68,7 +67,6 @@
         <button id="bPause" class="ghost">⏯ Pausa / Play</button>
       </div>
       <div class="row">🔊 <input id="vol" type="range" min="0" max="100" value="50"> <span id="vv" class="muted">50</span></div>
-      <div id="ytWrap"><div id="ytPlayer"></div></div>
       <div class="row" style="justify-content:space-between; margin-top:12px"><b>Cola (<span id="cnt">0</span>)</b>
         <button class="ghost sm" id="bClear">Vaciar</button></div>
       <div id="queue"></div>
@@ -89,8 +87,8 @@
       <label>Canciones prohibidas (IDs de video separados por coma)</label>
       <input type="text" id="fBlack" placeholder="dQw4w9WgXcQ, ...">
       <div class="two">
+        <div><label>URL de Pear Desktop (API Server)</label><input type="text" id="fPearUrl" placeholder="http://127.0.0.1:26538"></div>
         <div><label>Twitch Client ID (opcional para botón OAuth)</label><input type="text" id="fClientId" placeholder="ygwqfi6shcryy4yea779sfoq5cvkdz"></div>
-        <div><label>YouTube Data API Key (opcional)</label><input type="password" id="fYtKey" placeholder="Opcional, mejora búsqueda"></div>
       </div>
       <div class="row"><button id="bSave">Guardar ajustes</button></div>
     </section>
@@ -102,9 +100,8 @@
         <a id="lnkOverlays" href="overlays.html" target="_blank"><button>🎨 Abrir la galería de overlays</button></a>
         <button id="bTestOverlay" class="ghost sm">🧪 Probar overlay en OBS</button>
       </div>
-      <p class="muted">Ahí ves cómo se ve cada diseño (58 en total), eliges tus favoritos con ⭐ y copias las direcciones y tamaños para OBS.</p>
-      <p class="muted">"Ver" abre una vista de prueba con datos de ejemplo. Cambia los colores agregando <code>?theme=neon</code>, <code>?theme=sunny</code> o <code>?theme=mint</code> al final de la dirección.</p>
-      <p class="muted"><b>Nota:</b> Las direcciones copiadas desde la galería ya incluyen tu código de sala (<code>?room=…</code>) para sincronizar con OBS desde cualquier navegador.</p>
+      <p class="muted">Ahí ves cómo se ve cada diseño (58 en total), eliges tus favoritos con ⭐ y copias la URL única (1920×1080) para OBS.</p>
+      <p class="muted">Para que se escuche la música en el stream, agrega en OBS una fuente <b>Captura de audio de aplicación</b> y elige Pear Desktop.</p>
     </section>
 
     <section class="card">
@@ -116,10 +113,10 @@
 </div>
 <div id="toast"></div>
 
-<script src="app-sync.js?v=4"></script>
-<script src="app-twitch.js?v=4"></script>
-<script src="app-youtube.js?v=4"></script>
-<script src="app-core.js?v=4"></script>
+<script src="app-sync.js?v=5"></script>
+<script src="app-twitch.js?v=5"></script>
+<script src="app-pear.js?v=5"></script>
+<script src="app-core.js?v=5"></script>
 <script>
 const $ = id => document.getElementById(id);
 const CFG_KEY = 'sr-pear:config';
@@ -127,7 +124,7 @@ const STATE_KEY = 'sr-pear:state';
 
 const DEFAULTS = {
   twitch: { clientId: 'ygwqfi6shcryy4yea779sfoq5cvkdz', login: '', channel: '', accessToken: '', expiresAt: 0 },
-  options: { prefix: '!', maxDuration: 420, maxPerUser: 3, maxQueue: 50, cooldown: 10, noRepeatMinutes: 20, blacklist: [], ytApiKey: '' }
+  options: { prefix: '!', maxDuration: 420, maxPerUser: 3, maxQueue: 50, cooldown: 10, noRepeatMinutes: 20, blacklist: [], pearUrl: 'http://127.0.0.1:26538' }
 };
 
 function loadConfig() {
@@ -186,25 +183,18 @@ function addLog(t) {
 function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; setTimeout(() => (e.style.display = 'none'), 2200); }
 const fmt = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
 
-let core = null;
+const pear = new PearService.PearClient(() => cfg.options.pearUrl || 'http://127.0.0.1:26538');
 const twitch = new TwitchClient(cfg, persist);
-const player = new YouTubeService.YouTubePlayer('ytPlayer', {
-  onReady: () => {
-    $('dotYt').className = 'dot ok';
-    $('ytTxt').textContent = 'listo';
-  },
-  onEnded: () => core && core.playNext(),
-  onError: () => {
-    toast('Video no reproducible, saltando…');
-    core && core.playNext();
-  }
-});
+const core = createSongRequestCore({ cfg, pear, twitch, broadcast, onLog: addLog });
 
-core = createSongRequestCore({ cfg, yt: YouTubeService, player, twitch, broadcast, onLog: addLog });
 twitch.on('message', m => core.handleChat(m));
 twitch.on('status', s => { addLog('Twitch: ' + s + (cfg.twitch.channel ? ' (#' + cfg.twitch.channel + ')' : '')); renderUI(); });
 
 function renderUI() {
+  const online = core.pearOnline();
+  $('dotPear').className = 'dot' + (online ? ' ok' : '');
+  $('pearTxt').textContent = online ? 'conectado' : 'no responde: abre la app y activa "Servidor API" (Sin autorización)';
+
   const t = cfg.twitch;
   const map = {
     connected: ['ok', 'conectado como ' + t.login + ' (canal: ' + (t.channel || t.login) + ')'],
@@ -222,7 +212,7 @@ function renderUI() {
   const now = $('now'); now.textContent = '';
   const b = document.createElement('b');
   b.textContent = st.current
-    ? (st.paused ? '⏸ ' : '▶ ') + st.current.title + (st.current.requester ? '  (pedida por ' + st.current.requester + ')' : '')
+    ? (st.paused ? '⏸ ' : '▶ ') + st.current.title + (st.current.fromPlaylist ? '' : '  (pedida por ' + st.current.requester + ')')
     : 'Nada sonando';
   now.appendChild(b);
 
@@ -253,8 +243,8 @@ function loadForm() {
   $('fCool').value = o.cooldown;
   $('fNoRep').value = o.noRepeatMinutes;
   $('fBlack').value = (o.blacklist || []).join(', ');
+  $('fPearUrl').value = o.pearUrl || 'http://127.0.0.1:26538';
   $('fClientId').value = cfg.twitch.clientId || '';
-  $('fYtKey').value = o.ytApiKey || '';
 }
 
 $('btnLogin').onclick = () => {
@@ -295,7 +285,8 @@ $('bSave').onclick = () => {
   o.cooldown = num($('fCool').value, 0, 600, o.cooldown);
   o.noRepeatMinutes = num($('fNoRep').value, 0, 1440, o.noRepeatMinutes);
   o.blacklist = $('fBlack').value.split(',').map(s => s.trim()).filter(Boolean).slice(0, 500);
-  o.ytApiKey = $('fYtKey').value.trim();
+  const pu = $('fPearUrl').value.trim();
+  if (/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(pu)) o.pearUrl = pu;
   const cid = $('fClientId').value.trim();
   if (cid) cfg.twitch.clientId = cid;
 
@@ -313,11 +304,11 @@ $('bSearch').onclick = async () => {
   const q = $('sq').value.trim(); if (!q) return;
   const box = $('sres'); box.textContent = 'Buscando…';
   try {
-    const id = YouTubeService.extractId(q);
-    const results = id ? [await YouTubeService.resolve(q, cfg.options.ytApiKey)] : await YouTubeService.search(q, cfg.options.ytApiKey);
-    const list = (results || []).filter(Boolean).slice(0, 8);
+    const id = PearService.extractId(q);
+    const results = await pear.search(id || q);
+    const list = (results || []).slice(0, 8);
     box.textContent = '';
-    if (!list.length) { box.textContent = 'Sin resultados.'; return; }
+    if (!list.length) { box.textContent = 'Sin resultados (la respuesta de la búsqueda no se pudo leer).'; return; }
     list.forEach(s => {
       const d = document.createElement('div'); d.className = 'res';
       const sp = document.createElement('span');
