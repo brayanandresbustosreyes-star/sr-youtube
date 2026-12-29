@@ -194,6 +194,8 @@
             if (!isMod) return;
             await control('pause');
             return say('⏯️ Listo');
+          default:
+            log('Comando no reconocido: ' + cmd);
         }
       } catch (e) {
         console.error(e);
