@@ -58,6 +58,9 @@
       if (!token) throw new Error('Token vacío');
       const info = await this.validate(token);
       if (!info) throw new Error('Token inválido o vencido');
+      if (Array.isArray(info.scopes) && !info.scopes.includes('chat:read')) {
+        throw new Error('El token no tiene permiso chat:read (tiene: ' + (info.scopes.join(', ') || 'ninguno') + ')');
+      }
       this.t.accessToken = token;
       this.t.login = info.login;
       if (!this.t.channel) this.t.channel = info.login;
@@ -75,7 +78,7 @@
         });
         if (!r.ok) return null;
         const j = await r.json();
-        return { login: j.login, expiresIn: j.expires_in || 0 };
+        return { login: j.login, expiresIn: j.expires_in || 0, scopes: j.scopes || [] };
       } catch {
         return null;
       }
@@ -108,16 +111,25 @@
       this.setStatus('connecting');
       const ws = new WebSocket(IRC_URL);
       this.ws = ws;
+      let authed = false;
       ws.onopen = () => {
         ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands');
         ws.send(`PASS oauth:${this.t.accessToken}`);
         ws.send(`NICK ${this.t.login}`);
       };
       ws.onmessage = ev => {
-        String(ev.data).split('\r\n').filter(Boolean).forEach(l => this._line(ws, l));
+        String(ev.data).split('\r\n').filter(Boolean).forEach(l => {
+          if (l.includes(' 001 ')) authed = true;
+          this._line(ws, l);
+        });
       };
       ws.onclose = () => {
         if (this.ws !== ws) return;
+        if (!authed) {
+          this.want = false;
+          this.setStatus('needs_login');
+          return;
+        }
         this.setStatus('disconnected');
         if (this.want) this.retryTimer = setTimeout(() => this.connect(), 5000);
       };

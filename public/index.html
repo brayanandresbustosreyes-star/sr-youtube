@@ -135,7 +135,7 @@ function loadConfig() {
   try {
     const saved = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
     if (saved) {
-      Object.assign(base.twitch, saved.twitch || {});
+      Object.assign(base.twitch, saved.twitch || {}, { accessToken: '', expiresAt: 0 });
       Object.assign(base.options, saved.options || {});
     }
   } catch {}
@@ -143,7 +143,15 @@ function loadConfig() {
 }
 
 const cfg = loadConfig();
-const persist = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch {} };
+const persist = () => {
+  try {
+    const safe = {
+      twitch: { ...cfg.twitch, accessToken: '', expiresAt: 0 },
+      options: cfg.options
+    };
+    localStorage.setItem(CFG_KEY, JSON.stringify(safe));
+  } catch {}
+};
 
 const room = SrSync.getRoom();
 if (room) $('lnkOverlays').href = 'overlays.html?room=' + encodeURIComponent(room);
@@ -264,6 +272,7 @@ $('btnSaveToken').onclick = async () => {
     renderUI();
     toast('Twitch conectado');
   } catch (e) {
+    addLog('Twitch error: ' + (e.message || 'Token inválido'));
     toast(e.message || 'Token inválido');
   }
 };
