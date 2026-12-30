@@ -54,6 +54,7 @@
           <input type="password" id="fToken" placeholder="oauth:xxxxxxxx..." style="flex:1">
           <button id="btnSaveToken" class="sm">Conectar</button>
         </div>
+        <label style="display:flex;align-items:center;gap:6px;margin:8px 0 0;cursor:pointer"><input type="checkbox" id="chkRemember" checked> Recordar token solo en este navegador</label>
       </div>
       <p class="muted">Inicia sesión con la cuenta que escribirá en el chat (la tuya o una cuenta de bot).</p>
       <div id="logBox" class="muted" style="margin-top:8px;max-height:92px;overflow:auto;font-size:12px;border-top:1px solid var(--line);padding-top:6px"></div>
@@ -132,7 +133,7 @@ function loadConfig() {
   try {
     const saved = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
     if (saved) {
-      Object.assign(base.twitch, saved.twitch || {}, { accessToken: '', expiresAt: 0 });
+      Object.assign(base.twitch, saved.twitch || {});
       Object.assign(base.options, saved.options || {});
     }
   } catch {}
@@ -140,10 +141,12 @@ function loadConfig() {
 }
 
 const cfg = loadConfig();
+const shouldRemember = () => ($('chkRemember') ? $('chkRemember').checked : true);
 const persist = () => {
   try {
+    const rem = shouldRemember();
     const safe = {
-      twitch: { ...cfg.twitch, accessToken: '', expiresAt: 0 },
+      twitch: rem ? cfg.twitch : { ...cfg.twitch, accessToken: '', expiresAt: 0 },
       options: cfg.options
     };
     localStorage.setItem(CFG_KEY, JSON.stringify(safe));
