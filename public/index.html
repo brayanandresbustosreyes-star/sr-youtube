@@ -30,7 +30,13 @@
   input[type=range] { flex:1; min-width:140px; }
   .res { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px; padding:6px 0; border-top:1px solid var(--line); }
   .res span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#000c; padding:8px 16px; border-radius:20px; font-size:14px; display:none; z-index:99; }
+  #toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#000c; padding:8px 16px; border-radius:20px; font-size:14px; display:none; z-index:120; }
+  .modal-bg { position:fixed; inset:0; background:rgba(8,6,14,.78); backdrop-filter:blur(4px); z-index:100; display:none; align-items:center; justify-content:center; padding:18px; }
+  .modal-bg.open { display:flex; }
+  .modal-win { width:min(1360px, 100%); height:min(90vh, 900px); background:var(--bg); border:1px solid var(--line); border-radius:16px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,.6); }
+  .modal-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; background:var(--card); border-bottom:1px solid var(--line); }
+  .modal-bar b { font-size:14px; }
+  .modal-frame { flex:1; width:100%; border:0; background:var(--bg); }
 </style>
 </head>
 <body>
@@ -98,7 +104,7 @@
       <h2>Overlays para OBS</h2>
       <p class="muted">En OBS: Fuentes → + → Navegador. Pega la dirección y el tamaño.</p>
       <div class="row">
-        <a id="lnkOverlays" href="overlays.html" target="_blank"><button>🎨 Abrir la galería de overlays</button></a>
+        <button id="btnOverlays">🎨 Abrir la galería de overlays</button>
         <button id="bTestOverlay" class="ghost sm">🧪 Probar overlay en OBS</button>
       </div>
       <p class="muted">Ahí ves cómo se ve cada diseño (58 en total), eliges tus favoritos con ⭐ y copias la URL única (1920×1080) para OBS.</p>
@@ -110,6 +116,17 @@
       <div class="row"><input type="text" id="sq" placeholder="nombre de canción o link" style="flex:1"><button id="bSearch" class="sm">Buscar</button></div>
       <div id="sres"></div>
     </section>
+  </div>
+</div>
+<div id="ovModal" class="modal-bg" aria-hidden="true">
+  <div class="modal-win">
+    <div class="modal-bar">
+      <b>🎨 Galería de overlays</b>
+      <div class="row" style="margin:0">
+        <button id="btnOverlaysClose" class="ghost sm">✕ Cerrar</button>
+      </div>
+    </div>
+    <iframe id="ovFrame" class="modal-frame"></iframe>
   </div>
 </div>
 <div id="toast"></div>
@@ -154,7 +171,23 @@ const persist = () => {
 };
 
 const room = SrSync.getRoom();
-if (room) $('lnkOverlays').href = 'overlays.html?room=' + encodeURIComponent(room);
+const overlaysUrl = 'overlays.html' + (room ? '?room=' + encodeURIComponent(room) : '');
+
+function openOverlaysModal() {
+  $('ovFrame').src = overlaysUrl;
+  $('ovModal').classList.add('open');
+  $('ovModal').setAttribute('aria-hidden', 'false');
+}
+function closeOverlaysModal() {
+  $('ovModal').classList.remove('open');
+  $('ovModal').setAttribute('aria-hidden', 'true');
+  $('ovFrame').src = 'about:blank';
+}
+$('btnOverlays').onclick = openOverlaysModal;
+$('btnOverlaysClose').onclick = closeOverlaysModal;
+$('ovModal').onclick = e => { if (e.target === $('ovModal')) closeOverlaysModal(); };
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && $('ovModal').classList.contains('open')) closeOverlaysModal(); });
+window.addEventListener('message', e => { if (e.data && e.data.type === 'sr-close-overlays') closeOverlaysModal(); });
 
 const relay = SrSync.createRelay({
   room,

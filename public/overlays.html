@@ -49,7 +49,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>🎨 Galería de overlays</h1><a href="./">← Volver al panel</a></div>
+  <div class="top"><h1>🎨 Galería de overlays</h1><a id="backPanel" href="./">← Volver al panel</a></div>
   <p class="muted">Mira cómo se ve cada diseño y elige con ⭐. Abajo del título aparecerán las direcciones de tus elegidos, listas para copiar y pegar en OBS.</p>
 
   <div class="bar">
@@ -333,6 +333,10 @@ function render() {
   }
 }
 
+if (window.self !== window.top) {
+  const back = $('backPanel');
+  if (back) back.onclick = e => { e.preventDefault(); window.parent.postMessage({ type: 'sr-close-overlays' }, '*'); };
+}
 $('live').onchange = e => { live = e.target.checked; render(); };
 window.addEventListener('resize', fit);
 buildControls(); render();
