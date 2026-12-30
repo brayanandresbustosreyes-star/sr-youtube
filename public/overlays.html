@@ -25,7 +25,7 @@
   .prow code { flex:1; min-width:240px; background:#12101c; border:1px solid var(--line); border-radius:8px; padding:6px 10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   h2.cat { font-size:15px; letter-spacing:.5px; text-transform:uppercase; color:var(--muted); margin:26px 0 10px; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(400px,1fr)); gap:16px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; content-visibility:auto; contain-intrinsic-size:400px 350px; }
   .card.fav { border-color:var(--accent); }
   .card.active { border-color:var(--ok); box-shadow:0 0 0 1px var(--ok); }
   .badge-used { display:inline-block; margin-left:6px; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:var(--ok); color:#0b1f16; vertical-align:middle; }
@@ -40,6 +40,7 @@
   .bg-check { background:#fff; background-image:linear-gradient(45deg,#d8d8e0 25%,transparent 25%,transparent 75%,#d8d8e0 75%),linear-gradient(45deg,#d8d8e0 25%,transparent 25%,transparent 75%,#d8d8e0 75%); background-size:20px 20px; background-position:0 0,10px 10px; }
   .pv { position:relative; overflow:hidden; flex:none; }
   .pv iframe { position:absolute; left:0; top:0; border:0; background:transparent; transform-origin:0 0; pointer-events:none; }
+  .pv-wait { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,.45); font-size:12px; }
   .btns { display:flex; gap:8px; margin-top:10px; }
   button.b { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:7px 14px; font-size:13px; cursor:pointer; font-weight:600; }
   button.b.ghost { background:transparent; border:1px solid var(--line); color:var(--text); }
@@ -185,8 +186,8 @@ const q = extra => { const p = []; if (extra) p.push(extra); if (theme) p.push('
 const realUrl = o => base + '/' + o[2] + q(room ? 'room=' + encodeURIComponent(room) : '');
 const previewSrc = o => o[2] + q(live ? '' : 'demo');
 const sizeOf = o => o[6] || (o[3] + ' × ' + o[4]);
-function copy(text) {
-  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast('Copiado'), () => prompt('Copia esta dirección:', text));
+function copy(text, msg = 'Copiado') {
+  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast(msg), () => prompt('Copia esta dirección:', text));
 }
 
 function chips(boxId, items, get, set) {
@@ -211,12 +212,12 @@ function buildControls() {
 function renderMaster() {
   const box = $('masterBox'); box.textContent = '';
   const h = document.createElement('h3');
-  h.textContent = '📺 URL única para OBS (1920 × 1080) — pon esta dirección una sola vez en OBS y cambia el diseño desde aquí';
+  h.textContent = '📺 URL general para OBS (1920 × 1080) — cambia de diseño con "Usar este overlay", o usa "Copiar enlace OBS" en cada tarjeta para escenas distintas';
   box.appendChild(h);
   const r = document.createElement('div'); r.className = 'prow';
   const s = document.createElement('span'); s.className = 'muted'; s.textContent = '1920 × 1080';
   const c = document.createElement('code'); c.textContent = masterUrl();
-  const b = document.createElement('button'); b.className = 'b'; b.textContent = 'Copiar URL única'; b.onclick = () => copy(masterUrl());
+  const b = document.createElement('button'); b.className = 'b'; b.textContent = 'Copiar URL general'; b.onclick = () => copy(masterUrl());
   r.append(s, c, b); box.appendChild(r);
 }
 
@@ -246,19 +247,42 @@ function renderPicked() {
   });
 }
 
+function fitOne(pv) {
+  const w = +pv.dataset.w, h = +pv.dataset.h, avail = pv.parentElement.clientWidth - 16;
+  const s = Math.min(1, avail / w, 232 / h);
+  pv.style.width = w * s + 'px'; pv.style.height = h * s + 'px';
+  const f = pv.querySelector('iframe');
+  if (f) { f.style.width = w + 'px'; f.style.height = h + 'px'; f.style.transform = 'scale(' + s + ')'; }
+}
+
 function fit() {
-  document.querySelectorAll('.pv').forEach(pv => {
-    const w = +pv.dataset.w, h = +pv.dataset.h, avail = pv.parentElement.clientWidth - 16;
-    const s = Math.min(1, avail / w, 232 / h);
-    pv.style.width = w * s + 'px'; pv.style.height = h * s + 'px';
-    const f = pv.firstChild; f.style.width = w + 'px'; f.style.height = h + 'px'; f.style.transform = 'scale(' + s + ')';
-  });
+  document.querySelectorAll('.pv').forEach(fitOne);
+}
+
+let pvObserver = null;
+function mountPreview(pv) {
+  if (pv.querySelector('iframe')) return;
+  pv.textContent = '';
+  const f = document.createElement('iframe');
+  f.src = pv.dataset.src;
+  f.setAttribute('scrolling', 'no');
+  f.title = pv.dataset.title || '';
+  pv.appendChild(f);
+  fitOne(pv);
+}
+function unmountPreview(pv) {
+  if (!pv.querySelector('iframe')) return;
+  pv.textContent = '';
+  const w = document.createElement('div'); w.className = 'pv-wait'; w.textContent = 'Vista previa…';
+  pv.appendChild(w);
 }
 
 function render() {
+  if (pvObserver) { pvObserver.disconnect(); pvObserver = null; }
   renderMaster();
   renderPicked();
   const root = $('list'); root.textContent = '';
+  const pvs = [];
   Object.keys(CATS).forEach(k => {
     if (cat !== 'all' && cat !== 'fav' && cat !== k) return;
     const items = O.filter(o => o[0] === k && (cat !== 'fav' || favs.includes(o[2])));
@@ -280,20 +304,33 @@ function render() {
       st.onclick = () => { favs = isFav ? favs.filter(x => x !== o[2]) : [...favs, o[2]]; saveFavs(); render(); };
       head.append(tx, st);
       const stage = document.createElement('div'); stage.className = 'stage bg-' + bg;
-      const pv = document.createElement('div'); pv.className = 'pv'; pv.dataset.w = o[3]; pv.dataset.h = o[4];
-      const f = document.createElement('iframe'); f.src = previewSrc(o); f.setAttribute('scrolling', 'no'); f.title = o[1];
-      pv.appendChild(f); stage.appendChild(pv);
+      const pv = document.createElement('div'); pv.className = 'pv';
+      pv.dataset.w = o[3]; pv.dataset.h = o[4]; pv.dataset.src = previewSrc(o); pv.dataset.title = o[1];
+      const wait = document.createElement('div'); wait.className = 'pv-wait'; wait.textContent = 'Vista previa…';
+      pv.appendChild(wait); stage.appendChild(pv); pvs.push(pv);
       const btns = document.createElement('div'); btns.className = 'btns';
       const useBtn = document.createElement('button'); useBtn.className = 'b ' + (isAct ? 'ok' : '');
       useBtn.textContent = isAct ? '✅ En uso' : 'Usar este overlay';
       useBtn.onclick = () => { setActiveOverlay(o); toast('Overlay cambiado en OBS'); render(); };
-      const cp = document.createElement('button'); cp.className = 'b ghost'; cp.textContent = 'Copiar dirección'; cp.onclick = () => copy(realUrl(o));
+      const cp = document.createElement('button'); cp.className = 'b ghost'; cp.textContent = 'Copiar enlace OBS';
+      cp.onclick = () => copy(realUrl(o), 'Enlace OBS copiado (' + sizeOf(o) + ')');
       const op = document.createElement('button'); op.className = 'b ghost'; op.textContent = 'Abrir'; op.onclick = () => window.open(o[2] + q('demo'), '_blank');
       btns.append(useBtn, cp, op);
       c.append(head, stage, btns); g.appendChild(c);
     });
   });
   fit();
+  if ('IntersectionObserver' in window) {
+    pvObserver = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) mountPreview(e.target);
+        else unmountPreview(e.target);
+      });
+    }, { rootMargin: '80px 0px' });
+    pvs.forEach(pv => pvObserver.observe(pv));
+  } else {
+    pvs.forEach(mountPreview);
+  }
 }
 
 $('live').onchange = e => { live = e.target.checked; render(); };
