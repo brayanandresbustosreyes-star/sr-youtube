@@ -24,6 +24,7 @@
       try {
         const r = await pear.request('POST', '/api/v1/queue', { videoId: next.id, insertPosition: 'INSERT_AFTER_CURRENT_VIDEO' });
         if (r.status < 300) insertedId = next.id;
+        else log('Pear cola respondió ' + r.status);
       } catch (e) { log('Pear: ' + e.message); }
       inserting = false;
     }
@@ -143,7 +144,6 @@
         const wait = o.cooldown * 1000 - (Date.now() - (cooldowns.get(login) || 0));
         if (wait > 0) return say(`@${user} espera ${Math.ceil(wait / 1000)}s para pedir otra.`);
       }
-      cooldowns.set(login, Date.now());
       if (/[?&]list=|\/playlist/.test(arg) && !/[?&]v=|youtu\.be\//.test(arg)) {
         return say(`@${user} las playlists no se pueden pedir, manda el link de una canción.`);
       }
@@ -167,13 +167,16 @@
           return say(`@${user} esa canción ya sonó hace ${Math.max(1, Math.round((Date.now() - t) / 60000))} min, prueba con otra.`);
         }
       }
+      cooldowns.set(login, Date.now());
       song.requester = user;
       state.queue.push(song);
       save();
       sendState();
       broadcast({ type: 'added', song, position: state.queue.length });
       syncPearQueue();
-      say(`✅ @${user} agregó "${song.title}" — posición #${state.queue.length}`);
+      const hasArtistPrefix = song.artist && song.title.toLowerCase().startsWith(song.artist.toLowerCase() + ' - ');
+      const songLabel = (song.artist && !hasArtistPrefix) ? `${song.artist} - ${song.title}` : song.title;
+      say(`✅ @${user} agregó "${songLabel}" — posición #${state.queue.length}`);
     }
 
     async function handleChat({ user, login, text, isMod }) {
